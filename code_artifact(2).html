@@ -1,0 +1,2290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منصة الامتحانات الشاملة — تطبيقات وبرمجة الحاسب</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+    body {
+      font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+      background-color: #f4f6fb;
+      color: #1e293b;
+    }
+    pre.code-box {
+      direction: ltr;
+      text-align: left;
+      font-family: 'Consolas', 'Courier New', monospace;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+    .option-card {
+      transition: all 0.15s ease;
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: #4f46e5;
+      background-color: #eef2ff;
+    }
+    .ltr-inline {
+      direction: ltr;
+      unicode-bidi: embed;
+      font-family: 'Consolas', 'Courier New', monospace;
+      background: #e2e8f0;
+      padding: 0.08rem 0.35rem;
+      border-radius: 0.3rem;
+      font-size: 0.9em;
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .blank-pill {
+      display: inline-block;
+      padding: 0.08rem 0.45rem;
+      border-radius: 0.4rem;
+      border: 1px dashed #818cf8;
+      background: rgba(99, 102, 241, 0.2);
+      color: #c7d2fe;
+      font-weight: 700;
+      margin: 0 0.1rem;
+      cursor: pointer;
+    }
+    .blank-pill.filled {
+      border-style: solid;
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.22);
+      color: #e0f2fe;
+    }
+    .blank-pill.ok {
+      border-style: solid;
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.28);
+      color: #d1fae5;
+    }
+    .blank-pill.bad {
+      border-style: solid;
+      border-color: #f43f5e;
+      background: rgba(244, 63, 94, 0.28);
+      color: #ffe4e6;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0">؟</div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">منصة الامتحانات الشاملة</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">تطبيقات وبرمجة الحاسب — Front-End • JavaScript • PHP • PDO</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="timer-badge" class="hidden bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-lg text-sm font-bold tabular-nums">
+          ⏱ <span id="timer-display">00:00</span>
+        </div>
+        <button id="essay-header-btn" class="text-xs sm:text-sm font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 rounded-lg transition">
+          ✍️ تدريب المقالي
+        </button>
+        <button id="oop-study-header-btn" class="text-xs sm:text-sm font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-lg transition">
+          📘 مذاكرة OOP
+        </button>
+        <button id="home-btn" class="hidden text-sm font-semibold text-slate-600 hover:text-indigo-700 bg-slate-100 hover:bg-indigo-50 px-3 py-1.5 rounded-lg transition">
+          الرئيسية
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- HOME VIEW -->
+    <section id="view-home" class="fade-in space-y-6">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-l from-indigo-600 via-indigo-700 to-violet-700 rounded-2xl p-6 text-white shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="inline-block bg-white/15 text-indigo-100 text-xs font-bold px-3 py-1 rounded-full">مراجعة ليلة الامتحان — 62 سؤالاً</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold">اختبر نفسك واعرف تركّز على إيه!</h2>
+            <p class="text-indigo-100 text-sm sm:text-base max-w-xl">
+              اختار امتحان شامل على المنهج كله أو ركّز على وحدة معينة. بعد ما تخلص، الموقع هيصححلك ويحسب نسبتك في كل جزء ويطلعلك خطة مراجعة بالأضعف فالأقوى.
+            </p>
+          </div>
+          <div class="bg-white/10 backdrop-blur rounded-xl p-4 text-center shrink-0 min-w-[140px]">
+            <div class="text-3xl font-extrabold" id="home-best-score">—</div>
+            <div class="text-xs text-indigo-100 mt-0.5">أعلى نتيجة ليك</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Toggle -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="font-bold text-slate-900 text-sm">طريقة التصحيح:</div>
+          <div class="text-xs text-slate-500">تقدر تشوف الإجابة الصح أول بأول، أو تستنى لحد ما تخلص الامتحان كله.</div>
+        </div>
+        <div class="flex bg-slate-100 p-1 rounded-xl shrink-0">
+          <button id="mode-instant-btn" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm transition">
+            تصحيح فوري (تدريب)
+          </button>
+          <button id="mode-exam-btn" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+            تصحيح في الآخر (امتحان)
+          </button>
+        </div>
+      </div>
+
+      <!-- OOP Study Shortcut Banner -->
+      <div class="bg-gradient-to-l from-emerald-50 to-indigo-50 rounded-2xl p-4 sm:p-5 border border-indigo-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold bg-indigo-600 text-white px-2.5 py-0.5 rounded-full">جديد</span>
+            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">قسم مذاكرة OOP (JavaScript + PHP)</h3>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">شرح مبسّط لكل لغة لوحدها بالتفصيل + جدول مقارنة ليلة الامتحان + زر يوديك لامتحان الـ OOP فوراً.</p>
+        </div>
+        <button id="open-oop-study-btn" class="shrink-0 px-4 py-2.5 rounded-xl text-sm font-extrabold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm">
+          افتح المذاكرة ←
+        </button>
+      </div>
+
+      <!-- Essay Trainer Shortcut Banner -->
+      <div class="bg-gradient-to-l from-rose-50 to-amber-50 rounded-2xl p-4 sm:p-5 border border-rose-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold bg-rose-600 text-white px-2.5 py-0.5 rounded-full">سؤال المقالي</span>
+            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">تدريب JS OOP (اختار الفراغ + انقل الكود كامل)</h3>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">5 تمارين اختيار من متعدد بنفس شكل امتحان د/ مها: اختار كل فراغ من 4 اختيارات وشوفه بيتكتب جوه الكود فوراً، وصحّح وانسخ الكود كامل.</p>
+        </div>
+        <button id="open-essay-btn" class="shrink-0 px-4 py-2.5 rounded-xl text-sm font-extrabold bg-rose-600 text-white hover:bg-rose-700 transition shadow-sm">
+          ابدأ تدريب المقالي ←
+        </button>
+      </div>
+
+      <!-- Exam Cards Grid -->
+      <div>
+        <h3 class="text-base font-extrabold text-slate-800 mb-3">اختر الامتحان:</h3>
+        <div id="exam-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- QUIZ VIEW -->
+    <section id="view-quiz" class="hidden fade-in space-y-5">
+      <!-- Progress & Controls Bar -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span id="quiz-exam-title" class="text-sm font-extrabold text-indigo-700"></span>
+            <span class="mx-2 text-slate-300">|</span>
+            <span class="text-sm font-semibold text-slate-600">سؤال <span id="quiz-current-num" class="font-extrabold text-slate-900">1</span> من <span id="quiz-total-num">10</span></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="quiz-cat-badge" class="text-xs font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full"></span>
+            <button id="flag-btn" class="text-xs font-bold px-2.5 py-1 rounded-full border border-slate-200 text-slate-600 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-700 transition">
+              🚩 علّم للمراجعة
+            </button>
+          </div>
+        </div>
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-5">
+        <div id="question-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed"></div>
+        <div id="question-code-wrap" class="hidden">
+          <pre id="question-code" class="code-box"></pre>
+        </div>
+
+        <div id="options-container" class="space-y-3"></div>
+
+        <!-- Instant Feedback Box -->
+        <div id="feedback-box" class="hidden rounded-xl p-4 text-sm border"></div>
+
+        <!-- Navigation Buttons -->
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <button id="prev-btn" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition">
+            ← السابق
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="finish-btn" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+              إنهاء وتصحيح ✓
+            </button>
+            <button id="next-btn" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+              التالي →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question Number Palette -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="text-xs font-bold text-slate-600">خريطة الأسئلة (اضغط للانتقال):</span>
+          <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span> الحالي</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-400 inline-block"></span> تمت الإجابة</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-400 inline-block"></span> للمراجعة</span>
+          </div>
+        </div>
+        <div id="question-palette" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- RESULTS VIEW -->
+    <section id="view-results" class="hidden fade-in space-y-6">
+      <!-- Score Summary -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm text-center space-y-4">
+        <div id="result-emoji" class="text-5xl">🎯</div>
+        <h2 id="result-headline" class="text-2xl font-extrabold text-slate-900"></h2>
+        <p id="result-subtitle" class="text-slate-600 text-sm"></p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto pt-2">
+          <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-3">
+            <div id="stat-percent" class="text-2xl font-extrabold text-indigo-700">0%</div>
+            <div class="text-xs text-slate-600">النسبة المئوية</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3">
+            <div id="stat-correct" class="text-2xl font-extrabold text-emerald-700">0</div>
+            <div class="text-xs text-slate-600">إجابة صحيحة</div>
+          </div>
+          <div class="bg-rose-50 border border-rose-100 rounded-xl p-3">
+            <div id="stat-wrong" class="text-2xl font-extrabold text-rose-700">0</div>
+            <div class="text-xs text-slate-600">إجابة خاطئة / فاضية</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div id="stat-total" class="text-2xl font-extrabold text-slate-800">0</div>
+            <div class="text-xs text-slate-600">إجمالي الأسئلة</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button id="retry-wrong-btn" class="hidden px-5 py-2.5 rounded-xl text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition">
+            🔁 أعد الأسئلة اللي غلطت فيها
+          </button>
+          <button id="retake-exam-btn" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+            أعد نفس الامتحان
+          </button>
+          <button id="back-home-results-btn" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            اختر امتحان آخر
+          </button>
+        </div>
+      </div>
+
+      <!-- Study Recommendations -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-lg font-extrabold text-slate-900">📌 خطة المذاكرة: ركّز على إيه دلوقتي؟</h3>
+          <span class="text-xs text-slate-500">مرتّبة من الأضعف للأقوى</span>
+        </div>
+        <div id="recommendations-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Detailed Review -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-lg font-extrabold text-slate-900">📝 مراجعة كل الإجابات والتفسير</h3>
+          <div class="flex bg-slate-100 p-1 rounded-lg text-xs font-bold">
+            <button id="filter-all-btn" class="px-3 py-1.5 rounded-md bg-white text-indigo-700 shadow-sm">الكل</button>
+            <button id="filter-wrong-btn" class="px-3 py-1.5 rounded-md text-slate-600">الأخطاء فقط</button>
+          </div>
+        </div>
+        <div id="review-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- OOP STUDY VIEW -->
+    <section id="view-oop-study" class="hidden fade-in space-y-5">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">📘 مذاكرة OOP — JavaScript و PHP</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">كل لغة مشروحة لوحدها بالتفصيل حتى لو الفكرة متكررة، مع أهم فخاخ الامتحان.</p>
+          </div>
+          <button id="start-oop-exam-btn" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-rose-600 text-white hover:bg-rose-700 transition shadow-sm">
+            🎯 اختبر نفسك في OOP
+          </button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex flex-wrap bg-slate-100 p-1 rounded-xl gap-1">
+          <button id="tab-js-oop" class="flex-1 min-w-[120px] px-3 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-white text-indigo-700 shadow-sm transition">
+            JavaScript OOP
+          </button>
+          <button id="tab-php-oop" class="flex-1 min-w-[120px] px-3 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition">
+            PHP OOP
+          </button>
+          <button id="tab-compare-oop" class="flex-1 min-w-[120px] px-3 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition">
+            مقارنة سريعة
+          </button>
+        </div>
+      </div>
+
+      <!-- JS OOP PANEL -->
+      <div id="panel-js-oop" class="space-y-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2.5">
+          <h3 class="text-base sm:text-lg font-extrabold text-indigo-700">1. class و Object وكلمة new</h3>
+          <p class="text-sm text-slate-700 leading-relaxed">الـ <span class="ltr-inline">class</span> هي <strong>الاستمارة الفاضية / الإسطمبة</strong>، والـ <span class="ltr-inline">Object</span> هو النسخة الحقيقية اللي بنطلعها بكلمة <span class="ltr-inline">new</span>. جوه الكلاس، كلمة <span class="ltr-inline">this</span> معناها <strong>"الكائن الحالي اللي أنا شغال عليه"</strong>.</p>
+          <pre class="code-box">class Student {
+  constructor(name) {
+    this.name = name;
+  }
+}
+const s1 = new Student("أحمد");
+console.log(s1.name); // أحمد</pre>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2.5">
+          <h3 class="text-base sm:text-lg font-extrabold text-indigo-700">2. قواعد constructor() الأربعة</h3>
+          <ul class="text-sm text-slate-700 space-y-1.5 list-disc list-inside leading-relaxed">
+            <li>كلمة محجوزة لازم تتكتب <span class="ltr-inline">constructor</span> بالظبط.</li>
+            <li>بتشتغل <strong>أوتوماتيك</strong> أول ما تكتب <span class="ltr-inline">new</span>.</li>
+            <li>مسموح بـ <strong>واحدة فقط</strong> جوه نفس الـ class (لو كتبت اتنين = <span class="ltr-inline">SyntaxError</span>).</li>
+            <li>لو نسيت تكتبها خالص، جافاسكربت بتحط واحدة فاضية مخفية لوحدها.</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2.5">
+          <h3 class="text-base sm:text-lg font-extrabold text-indigo-700">3. التغليف (Encapsulation): #average و get / set</h3>
+          <p class="text-sm text-slate-700 leading-relaxed">علامة الشباك <span class="ltr-inline">#</span> بتقفل الخاصية جوه الكلاس (<strong>Private</strong>). محدش يقدر يعدّل <span class="ltr-inline">s1.#average</span> من بره مباشرةً (بيطلع <span class="ltr-inline">SyntaxError</span>). بنوصلها عبر بوابتين: <span class="ltr-inline">get</span> للقراءة و <span class="ltr-inline">set</span> للتعديل بعد الفحص.</p>
+          <pre class="code-box">class Student {
+  #average = 0;
+  get average() { return this.#average; }
+  set average(val) {
+    if (val &lt; 0 || val &gt; 100) {
+      throw new RangeError("الدرجة بين 0 و 100");
+    }
+    this.#average = val;
+  }
+}
+const s = new Student();
+s.average = 85;          // يشغّل set (بدون أقواس!)
+console.log(s.average);  // يشغّل get ويطبع 85</pre>
+          <div class="text-xs font-bold bg-amber-50 border border-amber-200 text-amber-900 rounded-lg p-2.5">
+            ⚠️ فخ امتحان: بننادي get/set بدون أقواس () كأنها خاصية عادية، ولو الدرجة بره 0..100 بنرمي <span class="ltr-inline">RangeError</span>.
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2.5">
+          <h3 class="text-base sm:text-lg font-extrabold text-indigo-700">4. الوراثة (Inheritance): extends و super()</h3>
+          <p class="text-sm text-slate-700 leading-relaxed">الابن بيرث خصائص الأب بكلمة <span class="ltr-inline">extends</span>. وجوه الـ constructor بتاع الابن لازم ننادي <span class="ltr-inline">super()</span> الأول عشان نجهّز خصائص الأب قبل استخدام <span class="ltr-inline">this</span>.</p>
+          <pre class="code-box">class Person {
+  constructor(name) { this.name = name; }
+}
+class Student extends Person {
+  constructor(name, grade) {
+    super(name);        // يشغّل constructor الأب الأول!
+    this.grade = grade;
+  }
+}</pre>
+        </div>
+      </div>
+
+      <!-- PHP OOP PANEL -->
+      <div id="panel-php-oop" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2.5">
+          <h3 class="text-base sm:text-lg font-extrabold text-emerald-700">1. class و السهم -> و __construct() / __destruct()</h3>
+          <p class="text-sm text-slate-700 leading-relaxed">في PHP بنستخدم <strong>السهم <span class="ltr-inline">-&gt;</span></strong> للوصول لخواص ودوال الكائن (بدون <span class="ltr-inline">$</span> بعد السهم). الدالة <span class="ltr-inline">__construct()</span> بتشتغل مع <span class="ltr-inline">new</span>، والدالة <span class="ltr-inline">__destruct()</span> بتشتغل لما الكائن يخلص شغله.</p>
+          <pre class="code-box">class Student {
+  public $name;
+  public function __construct($name) {
+    $this-&gt;name = $name;
+  }
+  public function __destruct() {
+    echo "انتهى الكائن";
+  }
+}
+$s = new Student("أحمد");
+echo $s-&gt;name;</pre>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2.5">
+          <h3 class="text-base sm:text-lg font-extrabold text-emerald-700">2. محددات الوصول (Access Modifiers)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-800">
+                  <th class="p-2.5 text-right border border-slate-200">المحدد</th>
+                  <th class="p-2.5 text-center border border-slate-200">نفس الكلاس</th>
+                  <th class="p-2.5 text-center border border-slate-200">الابن (extends)</th>
+                  <th class="p-2.5 text-center border border-slate-200">من بره الكلاس</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="p-2.5 border border-slate-200 font-bold"><span class="ltr-inline">public</span></td><td class="p-2.5 text-center border border-slate-200">✓</td><td class="p-2.5 text-center border border-slate-200">✓</td><td class="p-2.5 text-center border border-slate-200">✓</td></tr>
+                <tr><td class="p-2.5 border border-slate-200 font-bold"><span class="ltr-inline">protected</span></td><td class="p-2.5 text-center border border-slate-200">✓</td><td class="p-2.5 text-center border border-slate-200">✓</td><td class="p-2.5 text-center border border-slate-200 text-rose-600 font-bold">✗</td></tr>
+                <tr><td class="p-2.5 border border-slate-200 font-bold"><span class="ltr-inline">private</span></td><td class="p-2.5 text-center border border-slate-200">✓</td><td class="p-2.5 text-center border border-slate-200 text-rose-600 font-bold">✗</td><td class="p-2.5 text-center border border-slate-200 text-rose-600 font-bold">✗</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="text-xs font-bold bg-amber-50 border border-amber-200 text-amber-900 rounded-lg p-2.5">
+            ⚠️ فخ امتحان: لو مكتبتش محدد وصول قبل دالة في PHP، بتبقى <span class="ltr-inline">public</span> افتراضياً!
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2.5">
+          <h3 class="text-base sm:text-lg font-extrabold text-emerald-700">3. الوراثة و parent:: و Overriding و final</h3>
+          <p class="text-sm text-slate-700 leading-relaxed">الابن بيرث من <strong>أب واحد فقط</strong> بكلمة <span class="ltr-inline">extends</span>. جوه الابن بننادي أبوه بـ <span class="ltr-inline">parent::__construct()</span>. ولو كتبنا دالة بنفس الاسم فده <strong>Overriding</strong>. أما كلمة <span class="ltr-inline">final</span> فهي قفل: على class بتمنع الوراثة، وعلى function بتمنع الـ Overriding.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2.5">
+          <h3 class="text-base sm:text-lg font-extrabold text-emerald-700">4. abstract class مقابل interface</h3>
+          <ul class="text-sm text-slate-700 space-y-1.5 list-disc list-inside leading-relaxed">
+            <li><strong><span class="ltr-inline">abstract class</span>:</strong> مينفعش نعمل منها <span class="ltr-inline">new</span>. فيها خصائص + دوال مكتملة + دوال <span class="ltr-inline">abstract</span> فاضية لازم الابن يكتبها. تُستخدم بـ <span class="ltr-inline">extends</span> (أب واحد فقط).</li>
+            <li><strong><span class="ltr-inline">interface</span>:</strong> عقد شروط فقط! كل دوالها <span class="ltr-inline">public</span> وفاضية بدون كود. تُستخدم بـ <span class="ltr-inline">implements</span>، والكلاس يقدر يطبّق <strong>أكتر من interface</strong>.</li>
+          </ul>
+          <pre class="code-box">abstract class Vehicle {
+  abstract public function start();
+  public function stop() { echo "Stopped"; }
+}
+interface Chargeable {
+  public function charge();
+}
+class ElectricCar extends Vehicle implements Chargeable {
+  public function start() { echo "Silent Start"; }
+  public function charge() { echo "Charging..."; }
+}</pre>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2.5">
+          <h3 class="text-base sm:text-lg font-extrabold text-emerald-700">5. static و :: و self:: و Traits</h3>
+          <p class="text-sm text-slate-700 leading-relaxed">العنصر الـ <span class="ltr-inline">static</span> ملك الكلاس نفسه (مش الكائن). بنناديه بـ <span class="ltr-inline">::</span> مش <span class="ltr-inline">-&gt;</span>: من بره الكلاس <span class="ltr-inline">Student::$count</span>، ومن جوه الكلاس <span class="ltr-inline">self::$count</span>. أما <span class="ltr-inline">trait</span> فبنشارك بيها دوال جاهزة بين كلاسات مختلفة باستخدام كلمة <span class="ltr-inline">use</span>.</p>
+          <pre class="code-box">trait Logger {
+  public function log($m) { echo $m; }
+}
+class Counter {
+  use Logger;
+  public static $count = 0;
+  public static function inc() { self::$count++; }
+}
+Counter::inc();
+echo Counter::$count; // 1</pre>
+        </div>
+      </div>
+
+      <!-- COMPARE PANEL -->
+      <div id="panel-compare-oop" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mb-3">مقارنة سريعة قبل ما تدخل الامتحان</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr class="bg-indigo-50 text-indigo-900">
+                  <th class="p-3 text-right border border-slate-200">المفهوم</th>
+                  <th class="p-3 text-right border border-slate-200">JavaScript</th>
+                  <th class="p-3 text-right border border-slate-200">PHP</th>
+                </tr>
+              </thead>
+              <tbody class="text-slate-700">
+                <tr><td class="p-2.5 border border-slate-200 font-bold">الدالة البانية</td><td class="p-2.5 border border-slate-200"><span class="ltr-inline">constructor()</span></td><td class="p-2.5 border border-slate-200"><span class="ltr-inline">__construct()</span></td></tr>
+                <tr><td class="p-2.5 border border-slate-200 font-bold">الكائن الحالي</td><td class="p-2.5 border border-slate-200"><span class="ltr-inline">this.name</span></td><td class="p-2.5 border border-slate-200"><span class="ltr-inline">$this-&gt;name</span></td></tr>
+                <tr><td class="p-2.5 border border-slate-200 font-bold">خاص (Private)</td><td class="p-2.5 border border-slate-200">علامة <span class="ltr-inline">#average</span></td><td class="p-2.5 border border-slate-200">كلمة <span class="ltr-inline">private $avg</span></td></tr>
+                <tr><td class="p-2.5 border border-slate-200 font-bold">مناداة الأب</td><td class="p-2.5 border border-slate-200"><span class="ltr-inline">super()</span></td><td class="p-2.5 border border-slate-200"><span class="ltr-inline">parent::__construct()</span></td></tr>
+                <tr><td class="p-2.5 border border-slate-200 font-bold">Get / Set</td><td class="p-2.5 border border-slate-200">كلمات محجوزة بدون <span class="ltr-inline">()</span></td><td class="p-2.5 border border-slate-200">دوال عادية <span class="ltr-inline">getX() / setX()</span></td></tr>
+                <tr><td class="p-2.5 border border-slate-200 font-bold">Static</td><td class="p-2.5 border border-slate-200"><span class="ltr-inline">Class.prop</span></td><td class="p-2.5 border border-slate-200"><span class="ltr-inline">Class::$prop</span> و <span class="ltr-inline">self::</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center pt-1">
+        <button id="bottom-start-oop-exam-btn" class="px-6 py-3 rounded-xl text-sm font-extrabold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow">
+          فهمت؟ يلا ابدأ امتحان الـ OOP دلوقتي ←
+        </button>
+      </div>
+    </section>
+
+    <!-- ESSAY TRAINER VIEW -->
+    <section id="view-essay-trainer" class="hidden fade-in space-y-5">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-block text-xs font-extrabold bg-rose-100 text-rose-700 px-2.5 py-0.5 rounded-full mb-1">تركيز: جزء د/ مها (JS OOP)</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">✍️ تدريب سؤال المقالي (اختيار من متعدد)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">اختار الإجابة الصح لكل فراغ من الاختيارات، هتشوف الكود بيتكمّل قدامك تلقائياً، وبعدها صحّح وانسخ الكود النهائي لورقة الإجابة.</p>
+          </div>
+          <div id="essay-score-pill" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2 rounded-xl text-sm font-extrabold"></div>
+        </div>
+
+        <!-- Exercise Selector Tabs -->
+        <div id="essay-tabs" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Active Exercise Code Card -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="essay-ex-title" class="text-base sm:text-lg font-extrabold text-slate-900"></h3>
+          <span id="essay-ex-badge" class="text-xs font-bold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full"></span>
+        </div>
+        <p id="essay-ex-desc" class="text-xs sm:text-sm text-slate-600"></p>
+        <pre id="essay-code-preview" class="code-box"></pre>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button id="essay-check-btn" class="px-5 py-2.5 rounded-xl text-sm font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm">
+            ✓ صحّح الاختيارات
+          </button>
+          <button id="essay-reveal-btn" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
+            👁 أظهر الحل الكامل
+          </button>
+          <button id="essay-reset-btn" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            🔄 إعادة التمرين
+          </button>
+        </div>
+      </div>
+
+      <!-- Multiple Choice Cards for Each Blank -->
+      <div class="space-y-3">
+        <h4 class="text-sm sm:text-base font-extrabold text-slate-800">اختر الإجابة الصحيحة لكل فراغ:</h4>
+        <div id="essay-mcq-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Final Clean Code Card (shown after Check or Reveal) -->
+      <div id="essay-final-card" class="hidden bg-white rounded-2xl p-5 border-2 border-emerald-300 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 class="text-base font-extrabold text-emerald-800">📄 الكود النهائي الكامل (جاهز للنقل في ورقة المقالي)</h4>
+            <p class="text-xs text-slate-500">ده الشكل الكامل الصحيح للكود بعد ملء كل الفراغات.</p>
+          </div>
+          <button id="essay-copy-btn" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+            📋 نسخ الكود
+          </button>
+        </div>
+        <pre id="essay-final-code" class="code-box"></pre>
+        <div id="essay-copy-toast" class="hidden text-xs font-bold text-emerald-700">✓ تم نسخ الكود!</div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 py-5 px-4">
+    مبني على منهج تطبيقات وبرمجة الحاسب (Front-End • JavaScript • PHP • OOP • PDO) — بالتوفيق في الامتحان!
+  </footer>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <h3 class="text-lg font-extrabold text-slate-900">تأكيد إنهاء الامتحان</h3>
+      <p id="confirm-modal-text" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2">
+        <button id="modal-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">ارجع كمّل</button>
+        <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700">صحّح الآن</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIES = {
+      web_intro: {
+        name: "مقدمة تطبيقات الويب",
+        tip: "راجع دورة حياة الطلب، الفرق بين Static/Dynamic و Native/Web App، مميزات وعيوب SPA و PWA، وتشبيه المطعم (Front-End vs Back-End)."
+      },
+      ui_ux: {
+        name: "تصميم UI / UX",
+        tip: "ثبّت قوانين UX الأربعة (Fitts, Hick, Miller 7±2, Jakob)، مراحل Design Thinking، نسبة التباين 4.5:1، الـ Dark Patterns، وقواعد RTL."
+      },
+      html_css: {
+        name: "HTML5 & CSS3",
+        tip: "راجع الوسوم الدلالية، المسارات النسبية، class vs id، خاصية name و readonly/disabled، الـ Box Model و border-box، Grid vs Flexbox، والخصائص المنطقية للـ RTL."
+      },
+      js_basics: {
+        name: "أساسيات JavaScript",
+        tip: "ركز على تتبع الكود، const/let/var، typeof null === \"object\"، فخ دمج النصوص \"85\"+5، == مقابل ===، switch بدون break، وحلقة for."
+      },
+      js_arrays: {
+        name: "جافاسكربت: المصفوفات والدوال",
+        tip: "تدرّب على الفرق بين filter (نقي)، map (عدل كل واحد)، و reduce (اجمع في رقم واحد مع الصفر الابتدائي)، وحماية القسمة على صفر."
+      },
+      js_oop_dom: {
+        name: "جافاسكربت: OOP و DOM",
+        tip: "راجع constructor (واحد فقط)، الخاصية الخاصة #، get/set مع RangeError، الفرق بين .value و .innerText، try...catch، و extends/super()."
+      },
+      php_basics: {
+        name: "أساسيات PHP",
+        tip: "ثبّت حساسية الأحرف، الفرق بين echo و print، الدمج بالنقطة .، المصفوفات (Indexed/Associative)، do...while، والتمرير بالمرجع &$n."
+      },
+      php_oop: {
+        name: "PHP OOP (كلاسات ووراثة)",
+        tip: "راجع محددات الوصول (public/protected/private)، الفرق بين Abstract Class و Interface، استخدام -> مقابل :: و self::، final، و Traits."
+      },
+      php_pdo: {
+        name: "PDO & Laravel MVC",
+        tip: "راجع Prepared Statements (prepare/execute مع ?)، الفرق بين fetch() و fetchAll(PDO::FETCH_ASSOC)، و try/catch مع PDOException."
+      }
+    };
+
+    const ALL_QUESTIONS = [
+      // === Web Intro (8) ===
+      {
+        id: 1, category: "web_intro",
+        q: "ما هو الترتيب الصحيح لدورة حياة تطبيق الويب؟",
+        options: [
+          "الحدث ← الطلب ← المعالجة ← التحديث",
+          "الطلب ← الحدث ← التحديث ← المعالجة",
+          "المعالجة ← الطلب ← الحدث ← التحديث",
+          "الحدث ← التحديث ← المعالجة ← الطلب"
+        ],
+        correct: 0,
+        exp: "دورة حياة تطبيق الويب تبدأ بحدث من المستخدم، ثم إرسال طلب للسيرفر، ثم المعالجة، وأخيراً تحديث الواجهة."
+      },
+      {
+        id: 2, category: "web_intro",
+        q: "أي نوع من التطبيقات يتميز بإمكانية العمل بدون إنترنت (Offline) باستخدام كود واحد على مختلف الأجهزة؟",
+        options: [
+          "تطبيقات الويب التقدمية (PWA)",
+          "المواقع الثابتة (Static Websites)",
+          "التطبيقات الأصلية فقط (Native Apps)",
+          "صفحات HTML البسيطة"
+        ],
+        correct: 0,
+        exp: "تطبيقات PWA (Progressive Web Apps) تعمل بكود واحد وتدعم العمل أوفلاين عبر APIs."
+      },
+      {
+        id: 3, category: "web_intro",
+        q: "ما هو أبرز عيب في تطبيقات الصفحة الواحدة (SPA) يجعلها غير مثالية للمتاجر الإلكترونية الكبيرة؟",
+        options: [
+          "ضعف أدائها في محركات البحث (SEO)",
+          "إعادة تحميل الصفحة كاملة في كل ضغطة",
+          "عدم قدرتها على استخدام JavaScript",
+          "حاجتها إلى تثبيت من متجر التطبيقات"
+        ],
+        correct: 0,
+        exp: "SPA لا تعيد تحميل الصفحة لكنها أضعف في الـ SEO مقارنة بالمواقع متعددة الصفحات."
+      },
+      {
+        id: 4, category: "web_intro",
+        q: "في تشبيه المطعم لتطبيقات الويب، يمثّل الـ Back-End:",
+        options: [
+          "المطبخ الذي يجهّز البيانات والمنطق بعيداً عن عين المستخدم",
+          "صالة الاستقبال التي يتعامل معها الزبون مباشرة",
+          "الألوان والديكور الخارجي للمطعم",
+          "قائمة الطعام المطبوعة على الطاولة"
+        ],
+        correct: 0,
+        exp: "الـ Front-End هو صالة الاستقبال، بينما الـ Back-End هو المطبخ الذي يعمل على السيرفر."
+      },
+      {
+        id: 5, category: "web_intro",
+        q: "أي من التقنيات التالية تُعد من تقنيات الـ Back-End وتُشغّل نسبة كبيرة جداً (حوالي 78.1%) من مواقع الويب؟",
+        options: ["PHP", "CSS3", "Bootstrap", "React"],
+        correct: 0,
+        exp: "لغة PHP هي لغة Back-End واسعة الانتشار على الويب بنسبة تقارب 78.1% حسب المحاضرة."
+      },
+      {
+        id: 6, category: "web_intro",
+        q: "ما هي إحدى أهم مميزات تطبيقات الويب مقارنة بالتطبيقات الأصلية (Native Apps)؟",
+        options: [
+          "التحديثات الفورية لجميع المستخدمين بدون تثبيت",
+          "عدم الاعتماد على الإنترنت إطلاقاً في كل الحالات",
+          "الوصول الكامل غير المقيّد لكل عتاد الجهاز",
+          "سرعة أعلى دائماً من تطبيقات النظام الأصلية"
+        ],
+        correct: 0,
+        exp: "تطبيقات الويب تُحدَّث على السيرفر فتصل التحديثات فوراً للجميع ولا تحتاج تثبيتاً."
+      },
+      {
+        id: 7, category: "web_intro",
+        q: "إطار العمل Django مبني على لغة:",
+        options: ["Python", "Ruby", "PHP", "JavaScript"],
+        correct: 0,
+        exp: "Django إطار عمل Back-End مبني بلغة Python، بينما Rails مبني بلغة Ruby."
+      },
+      {
+        id: 8, category: "web_intro",
+        q: "أي من التالي يصف التطبيق الديناميكي (Dynamic Web App)؟",
+        options: [
+          "محتواه يتغير حسب المستخدم والبيانات والتفاعل",
+          "يعرض نفس النص الثابت لكل الزوار دائماً",
+          "يعمل فقط دون اتصال بالسيرفر",
+          "لا يستخدم قواعد بيانات إطلاقاً"
+        ],
+        correct: 0,
+        exp: "التطبيقات الديناميكية تولّد محتوى مختلفاً لكل مستخدم حسب تفاعله وبياناته."
+      },
+
+      // === UI / UX (8) ===
+      {
+        id: 9, category: "ui_ux",
+        q: "في تشبيه البيت للفرق بين UX و UI، يمثّل UX:",
+        options: [
+          "التصميم الهندسي والتقسيم الداخلي وسهولة الحركة",
+          "دهانات الحوائط وألوان الستائر فقط",
+          "نوع الأثاث والديكور الظاهري",
+          "كتابة كود HTML و CSS"
+        ],
+        correct: 0,
+        exp: "الـ UX يركز على فائدة المنتج وسهولة استخدامه (التصميم الهندسي)، أما UI فعلى الشكل والاستجابة."
+      },
+      {
+        id: 10, category: "ui_ux",
+        q: "ينص قانون Fitts في UX على أن الوصول للزر يكون أسرع كلما كان:",
+        options: [
+          "أكبر حجماً وأقرب لمكان المؤشر أو الإصبع",
+          "أصغر حجماً وأبعد عن حافة الشاشة",
+          "مخفياً داخل قائمة فرعية",
+          "له عدد أكبر من الاختيارات بجانبه"
+        ],
+        correct: 0,
+        exp: "قانون Fitts يربط سرعة الضغط بحجم الهدف وقربه من مكان المستخدم."
+      },
+      {
+        id: 11, category: "ui_ux",
+        q: "كلما زاد عدد الاختيارات أمام المستخدم، زاد وقت اتخاذ القرار — هذا هو قانون:",
+        options: ["Hick", "Fitts", "Jakob", "Miller"],
+        correct: 0,
+        exp: "قانون Hick يوضح أن كثرة الخيارات تبطئ قرار المستخدم."
+      },
+      {
+        id: 12, category: "ui_ux",
+        q: "وفقاً لقانون Miller، فإن الذاكرة العاملة للإنسان تستوعب في المرة الواحدة حوالي:",
+        options: ["7 ± 2 عناصر", "2 ± 1 عنصر", "20 ± 5 عناصر", "50 عنصراً"],
+        correct: 0,
+        exp: "قانون Miller (7±2) يشرح ضرورة تقسيم المعلومات لمجموعات صغيرة."
+      },
+      {
+        id: 13, category: "ui_ux",
+        q: "ما هو الحد الأدنى لنسبة تباين الألوان (WCAG AA) للنص العادي لضمان إمكانية الوصول؟",
+        options: ["4.5:1", "2:1", "1.5:1", "10:1"],
+        correct: 0,
+        exp: "معيار WCAG AA يتطلب نسبة تباين لا تقل عن 4.5:1 بين النص العادي والخلفية."
+      },
+      {
+        id: 14, category: "ui_ux",
+        q: "حيلة تصميمية تتيح الاشتراك في الخدمة بسهولة شديدة لكنها تعقّد إلغاء الاشتراك تُسمى:",
+        options: [
+          "الاشتراك الفخ (Roach Motel)",
+          "التعرّف بدل التذكّر",
+          "قانون Jakob",
+          "النمذجة الأولية (Wireframe)"
+        ],
+        correct: 0,
+        exp: "Roach Motel أحد أشهر الأنماط المظلمة (Dark Patterns) لخداع المستخدم."
+      },
+      {
+        id: 15, category: "ui_ux",
+        q: "عند تصميم واجهة عربية (RTL)، أي من العناصر التالية لا يجب عكسه؟",
+        options: [
+          "زر التشغيل العالمي (Play)",
+          "التخطيط العام للقائمة الجانبية",
+          "أسهم الرجوع والتقدم بين الصفحات",
+          "اتجاه محاذاة النص من اليمين"
+        ],
+        correct: 0,
+        exp: "في RTL نعكس التخطيط والأسهم الدالة على الاتجاه، لكن لا نعكس الرموز العالمية الثابتة مثل Play."
+      },
+      {
+        id: 16, category: "ui_ux",
+        q: "ما هو الترتيب الصحيح لمراحل التفكير التصميمي (Design Thinking)؟",
+        options: [
+          "التعاطف ← التحديد ← التفكير ← النمذجة ← الاختبار",
+          "الاختبار ← التفكير ← النمذجة ← التعاطف ← التحديد",
+          "التفكير ← التعاطف ← الاختبار ← التحديد ← النمذجة",
+          "التحديد ← النمذجة ← التعاطف ← الاختبار ← التفكير"
+        ],
+        correct: 0,
+        exp: "مراحل Design Thinking الخمس بالترتيب: Empathize, Define, Ideate, Prototype, Test."
+      },
+
+      // === HTML5 & CSS3 (10) ===
+      {
+        id: 17, category: "html_css",
+        q: "لماذا نفضّل استخدام الوسوم الدلالية مثل <header> و <main> و <footer> بدلاً من تكرار <div>؟",
+        options: [
+          "تحسين محركات البحث (SEO) وإمكانية الوصول وقراءة الكود",
+          "لأن المتصفح لم يعد يدعم وسم <div>",
+          "لإلغاء الحاجة لملفات CSS تماماً",
+          "لجعل الصفحة تعمل دون إنترنت"
+        ],
+        correct: 0,
+        exp: "الوسوم الدلالية تعطي معنى واضحاً للمحتوى يفيد محركات البحث وقارئات الشاشة والمطورين."
+      },
+      {
+        id: 18, category: "html_css",
+        q: "أي من المسارات التالية يُعد صحيحاً عند ربط صورة داخل مجلد مشروع ويب؟",
+        options: [
+          "../images/logo.png",
+          "C:\\Users\\Ali\\Desktop\\logo.png",
+          "D:\\Project\\images\\logo.png",
+          "file:///C:/logo.png"
+        ],
+        correct: 0,
+        exp: "يجب استخدام المسارات النسبية وتجنّب المسارات المطلقة للجهاز المحلي مثل C:\\..."
+      },
+      {
+        id: 19, category: "html_css",
+        q: "وفقاً للقاعدة المعتمدة في المحاضرة الثالثة، يُستخدم class للتنسيق بـ CSS، بينما يُستخدم id غالباً لـ:",
+        options: [
+          "الوصول للعنصر عبر JavaScript والربط مع <label>",
+          "تلوين نفس النوع من الأزرار المتكررة في كل الصفحات",
+          "استبدال وسم <head> في الصفحة",
+          "تغيير اتجاه الصفحة إلى RTL"
+        ],
+        correct: 0,
+        exp: "class قابل للتكرار وهو مخصص للـ CSS، أما id ففريد ويُستخدم مع JS و <label for=\"...\">."
+      },
+      {
+        id: 20, category: "html_css",
+        q: "أي خاصية في حقل <input> ضرورية لكي تُرسل قيمته إلى السيرفر عند ضغط زر submit؟",
+        options: ["name", "placeholder", "style", "alt"],
+        correct: 0,
+        exp: "بدون خاصية name لا يرسل المتصفح قيمة الحقل إلى السيرفر."
+      },
+      {
+        id: 21, category: "html_css",
+        q: "ما الفرق الأساسي بين readonly و disabled في حقول النماذج (Forms)؟",
+        options: [
+          "readonly يُرسل للسيرفر، بينما disabled لا يُرسل للسيرفر",
+          "disabled يُرسل للسيرفر، بينما readonly لا يُرسل",
+          "كلاهما يمنع الإرسال للسيرفر تماماً",
+          "readonly يسمح بتعديل القيمة بالكتابة"
+        ],
+        correct: 0,
+        exp: "الحقل readonly للقراءة فقط لكنه يُرسل مع النموذج، أما disabled فيُتجاهل عند الإرسال."
+      },
+      {
+        id: 22, category: "html_css",
+        q: "ما تأثير خاصية box-sizing: border-box في CSS؟",
+        options: [
+          "حساب padding و border من ضمن الـ width والـ height المحددين",
+          "حذف الـ margin حول العنصر نهائياً",
+          "تحويل العنصر من block إلى inline",
+          "إخفاء العنصر مع حفظ مكانه"
+        ],
+        correct: 0,
+        exp: "border-box تمنع تضخّم عرض العنصر عند إضافة padding أو border."
+      },
+      {
+        id: 23, category: "html_css",
+        q: "ما الفرق بين display: none و visibility: hidden؟",
+        options: [
+          "display: none تزيل مساحة العنصر، بينما visibility: hidden تترك مساحته محجوزة",
+          "visibility: hidden تزيل مساحة العنصر بالكامل",
+          "لا يوجد أي فرق بينهما في العرض",
+          "display: none تغيّر لون النص للأبيض فقط"
+        ],
+        correct: 0,
+        exp: "display: none تُخفي العنصر وتزيله من التخطيط، بينما visibility: hidden تحافظ على فراغه."
+      },
+      {
+        id: 24, category: "html_css",
+        q: "وفقاً للقاعدة الذهبية للتخطيط في CSS، أي توزيع هو الأنسب؟",
+        options: [
+          "Grid لتخطيط الصفحة ككل (2D)، و Flexbox للتفاصيل الداخلية (1D)",
+          "Flexbox لتخطيط الصفوف والأعمدة معاً، و Grid لنصوص الفقرات",
+          "استخدام <table> لتخطيط كل صفحات الموقع الحديثة",
+          "الاعتماد على margin-left فقط دون Grid أو Flexbox"
+        ],
+        correct: 0,
+        exp: "CSS Grid ثنائي الأبعاد لتخطيط الهيكل العام، و Flexbox أحادي الأبعاد لترتيب العناصر داخل المكونات."
+      },
+      {
+        id: 25, category: "html_css",
+        q: "عند دعم اللغة العربية (RTL) بالخصائص المنطقية في CSS، ما البديل الصحيح لـ margin-left؟",
+        options: [
+          "margin-inline-start",
+          "margin-block-end",
+          "padding-left",
+          "margin-top"
+        ],
+        correct: 0,
+        exp: "margin-inline-start تتكيف تلقائياً فتكون يساراً في LTR ويميناً في RTL."
+      },
+      {
+        id: 26, category: "html_css",
+        q: "ما هو الغرض من إضافة سمة defer داخل وسم <script src=\"js/app.js\" defer>؟",
+        options: [
+          "تحميل ملف JS وتنفيذه بعد اكتمال بناء عناصر HTML",
+          "منع ملف JS من العمل على الهواتف",
+          "دمج ملف CSS داخل ملف JS",
+          "تسريع عرض الصور في الصفحة فقط"
+        ],
+        correct: 0,
+        exp: "defer تؤجل تنفيذ السكربت حتى يكتمل تحليل الـ HTML بالكامل فلا يبحث عن عناصر لم تُبنَ بعد."
+      },
+
+      // === JS Basics (8) ===
+      {
+        id: 27, category: "js_basics",
+        q: "ماذا سيطبع الكود التالي؟ (سؤال مباشر من بنك الأسئلة)",
+        code: `for (let i = 1; i <= 3; i++) {\n  console.log(i * 2);\n}`,
+        options: ["3 ثم 2 ثم 1", "4 ثم 2", "2 ثم 4 ثم 6", "2 ثم 4 ثم 6 ثم 8"],
+        correct: 2,
+        exp: "الحلقة تدور عند i = 1 و 2 و 3 فقط (لأن الشرط i <= 3)، وتطبع i * 2 فتكون النتيجة: 2 ثم 4 ثم 6."
+      },
+      {
+        id: 28, category: "js_basics",
+        q: "ما ناتج تنفيذ الكود التالي في JavaScript؟",
+        code: `let x = "85";\nconsole.log(x + 5, Number(x) + 5);`,
+        options: ["\"855\" و 90", "90 و 90", "\"855\" و \"855\"", "NaN و 90"],
+        correct: 0,
+        exp: "وجود نص مع + يسبّب دمج النصوص (\"855\")، بينما Number() تحوّل النص لرقم فيصبح الناتج 90."
+      },
+      {
+        id: 29, category: "js_basics",
+        q: "ما ناتج typeof null في JavaScript؟",
+        options: ["\"object\"", "\"null\"", "\"undefined\"", "\"number\""],
+        correct: 0,
+        exp: "بسبب خلل تاريخي معروف في JavaScript، فإن typeof null تُرجع \"object\"."
+      },
+      {
+        id: 30, category: "js_basics",
+        q: "ما ناتج التعبيرين التاليين بالترتيب: \"5\" == 5  و  \"5\" === 5 ؟",
+        options: ["true ثم false", "true ثم true", "false ثم false", "false ثم true"],
+        correct: 0,
+        exp: "== تقارن القيمة فقط (true)، أما === فتقارن القيمة والنوع معاً (false)."
+      },
+      {
+        id: 31, category: "js_basics",
+        q: "ماذا يحدث في الكود التالي عند استخدام const مع مصفوفة؟",
+        code: `const scores = [80, 90];\nscores.push(100);\nconsole.log(scores.length);`,
+        options: ["يطبع 3", "يطبع 2", "يعطي خطأ TypeError", "يطبع undefined"],
+        correct: 0,
+        exp: "const تمنع إعادة الإسناد بعلامة = لكنها تسمح بتعديل محتوى المصفوفة بـ push()."
+      },
+      {
+        id: 32, category: "js_basics",
+        q: "ما ناتج الكود التالي (لاحظ غياب break)؟",
+        code: `let d = 2;\nswitch (d) {\n  case 1: console.log("A");\n  case 2: console.log("B");\n  case 3: console.log("C"); break;\n  default: console.log("D");\n}`,
+        options: ["B ثم C", "B فقط", "A ثم B ثم C", "B ثم C ثم D"],
+        correct: 0,
+        exp: "بدون break يستمر التنفيذ إلى case التالية (Fall-through) حتى يصادف break بعد C."
+      },
+      {
+        id: 33, category: "js_basics",
+        q: "أي من الحلقات التالية ستسبّب حلقة لا نهائية (Infinite Loop)؟",
+        code: `// A: for (let i = 1; i <= 5; i++)\n// B: for (let i = 1; i <= 5; i--)`,
+        options: [
+          "الحلقة B لأن i تتناقص وتظل أصغر من أو تساوي 5",
+          "الحلقة A لأنها تبدأ من 1",
+          "الحلقتان لا نهائيتان",
+          "لا توجد حلقة لا نهائية"
+        ],
+        correct: 0,
+        exp: "عندما تبدأ i بـ 1 وتنقص بـ i-- يظل الشرط i <= 5 متحققاً إلى ما لا نهاية."
+      },
+      {
+        id: 34, category: "js_basics",
+        q: "ما ناتج استدعاء الدالة التالية: add(5) ؟",
+        code: `function add(a, b = 10) {\n  return a + b;\n}`,
+        options: ["15", "5", "NaN", "undefined"],
+        correct: 0,
+        exp: "لأن b لم يُمرَّر لها قيمة، تأخذ القيمة الافتراضية 10 فيكون الناتج 5 + 10 = 15."
+      },
+
+      // === JS Arrays & Functions (6) ===
+      {
+        id: 35, category: "js_arrays",
+        q: "ما ناتج تنفيذ الكود التالي؟",
+        code: `const nums = [1, 2, 3, 4];\nconst res = nums.filter(n => n > 2).map(n => n * 10);\nconsole.log(res);`,
+        options: ["[30, 40]", "[10, 20, 30, 40]", "[3, 4]", "[20, 30, 40]"],
+        correct: 0,
+        exp: "filter تحتفظ بـ [3, 4]، ثم map تضرب كل عنصر في 10 فتصبح [30, 40]."
+      },
+      {
+        id: 36, category: "js_arrays",
+        q: "أي من الدوال التالية تُرجع دائماً مصفوفة جديدة بنفس طول المصفوفة الأصلية؟",
+        options: [".map()", ".filter()", ".reduce()", ".push()"],
+        correct: 0,
+        exp: "map() تحوّل كل عنصر في المصفوفة فتحافظ على نفس الطول دائماً."
+      },
+      {
+        id: 37, category: "js_arrays",
+        q: "ما ناتج الكود التالي؟",
+        code: `const nums = [5, 10, 15];\nconst total = nums.reduce((acc, n) => acc + n, 0);\nconsole.log(total);`,
+        options: ["30", "[5, 10, 15]", "15", "0"],
+        correct: 0,
+        exp: "reduce() تجمع العناصر ابتداءً من الصفر: 0 + 5 + 10 + 15 = 30."
+      },
+      {
+        id: 38, category: "js_arrays",
+        q: "ماذا سيحدث لو حسبنا المتوسط هكذا عندما تكون students مصفوفة فارغة []؟",
+        code: `const avg = 0 / students.length;`,
+        options: ["NaN", "0", "Infinity", "SyntaxError"],
+        correct: 0,
+        exp: "القسمة 0 / 0 تعطي NaN، لذلك يجب وضع شرط حماية if (students.length > 0)."
+      },
+      {
+        id: 39, category: "js_arrays",
+        q: "ما قيمة nums[0] بعد تنفيذ الكود التالي؟",
+        code: `const nums = [2, 4, 6];\nconst res = nums.map(n => n + 10);`,
+        options: ["2", "12", "10", "undefined"],
+        correct: 0,
+        exp: "map() لا تعدّل المصفوفة الأصلية، بل تُرجع مصفوفة جديدة، لذلك تظل nums[0] تساوي 2."
+      },
+      {
+        id: 40, category: "js_arrays",
+        q: "في تمرين لجنة الرأفة، أي دالة نستخدمها لاختيار الطلاب الذين درجاتهم بين 40 و 49 فقط؟",
+        options: [".filter()", ".map()", ".reduce()", ".toString()"],
+        correct: 0,
+        exp: "filter() هي المسؤولة عن تصفية العناصر التي تحقق الشرط (40 إلى 49)."
+      },
+
+      // === JS OOP & DOM (7) ===
+      {
+        id: 41, category: "js_oop_dom",
+        q: "ماذا يحدث إذا كتبت دالتين constructor() داخل نفس الـ class في JavaScript؟",
+        options: [
+          "يظهر خطأ SyntaxError",
+          "تعمل الدالة الثانية فقط",
+          "تعمل الدالتان بالترتيب",
+          "يتجاهل المحرّك الدالة الأولى بصمت"
+        ],
+        correct: 0,
+        exp: "يُسمح بـ constructor واحد فقط داخل كل class في JavaScript وإلا يظهر SyntaxError."
+      },
+      {
+        id: 42, category: "js_oop_dom",
+        q: "ما الغرض من وضع علامة الشباك # قبل اسم خاصية داخل class مثل #average = 0؟",
+        options: [
+          "جعلها خاصية خاصة (Private) لا يمكن الوصول إليها من خارج الكلاس مباشرة",
+          "جعلها خاصية عامة (Public) يراها الجميع",
+          "تحويلها إلى مصفوفة تلقائياً",
+          "ربطها بعنصر HTML بنفس الـ id"
+        ],
+        correct: 0,
+        exp: "الخاصية التي تبدأ بـ # هي Private لتحقيق التغليف (Encapsulation)."
+      },
+      {
+        id: 43, category: "js_oop_dom",
+        q: "في setter للدرجة داخل class Student، ما نوع الخطأ المناسب رميه عندما تكون الدرجة خارج النطاق 0..100؟",
+        options: ["throw new RangeError(...)", "console.log(...)", "return false", "break;"],
+        correct: 0,
+        exp: "RangeError يُستخدم عند تمرير قيمة رقمية خارج النطاق المسموح به."
+      },
+      {
+        id: 44, category: "js_oop_dom",
+        q: "ما الخاصية الصحيحة لقراءة النص الذي كتبه المستخدم داخل حقل <input id=\"age\">؟",
+        options: [".value", ".innerText", ".style", ".href"],
+        correct: 0,
+        exp: "حقول الإدخال <input> نستخدم معها .value، بينما عناصر العرض مثل <p> نستخدم معها .innerText."
+      },
+      {
+        id: 45, category: "js_oop_dom",
+        q: "ما فائدة استخدام try ... catch عند التعامل مع throw new Error(...)؟",
+        options: [
+          "التقاط الخطأ وعرض رسالة مناسبة دون أن يتوقف التطبيق فجأة",
+          "تسريع تنفيذ الحلقات التكرارية",
+          "إخفاء العناصر من شاشة HTML",
+          "تحويل النص إلى رقم"
+        ],
+        correct: 0,
+        exp: "try...catch تعمل كشبكة أمان تلتقط الأخطاء وتتعامل معها بأمان."
+      },
+      {
+        id: 46, category: "js_oop_dom",
+        q: "عند وراثة كلاس ابن من أب بـ extends في JS، ما وظيفة super() داخل constructor الابن؟",
+        options: [
+          "استدعاء constructor الأب قبل استخدام this في الابن",
+          "حذف جميع خصائص الأب",
+          "تحويل الكلاس إلى دالة عادية",
+          "منع إنشاء كائنات من الابن"
+        ],
+        correct: 0,
+        exp: "يجب استدعاء super() أولاً في constructor الابن لتهيئة خصائص الأب."
+      },
+      {
+        id: 47, category: "js_oop_dom",
+        q: "إذا لم نكتب constructor داخل class في JavaScript، هل يمكن إنشاء كائن باستخدام new؟",
+        options: [
+          "نعم، لأن JavaScript توفر constructor افتراضياً فارغاً تلقائياً",
+          "لا، يجب كتابته يدوياً دائماً",
+          "يظهر خطأ RangeError",
+          "يعمل فقط مع var"
+        ],
+        correct: 0,
+        exp: "إذا لم يُكتب constructor فإن اللغة تضيف واحداً فارغاً مخفياً تلقائياً."
+      },
+
+      // === PHP Basics (7) ===
+      {
+        id: 48, category: "php_basics",
+        q: "في PHP، أي مما يلي يُعد حساساً لحالة الأحرف (Case-Sensitive)؟",
+        options: [
+          "أسماء المتغيرات مثل $name و $NAME",
+          "أمر الطباعة echo و ECHO",
+          "اسم الدالة المعرّفة function myFunc()",
+          "كلمات الشروط if و else"
+        ],
+        correct: 0,
+        exp: "المتغيرات ومفاتيح المصفوفات وخواص الكائنات حساسة للأحرف، بينما echo و if وأسماء الدوال والكلاسات غير حساسة."
+      },
+      {
+        id: 49, category: "php_basics",
+        q: "ما العلامة المستخدمة لدمج النصوص (Concatenation) في PHP؟",
+        options: ["النقطة (.)", "علامة الجمع (+)", "علامة الدولار ($)", "السهم (->)"],
+        correct: 0,
+        exp: "في PHP ندمج النصوص بالنقطة (.) بينما في JavaScript نستخدم (+)."
+      },
+      {
+        id: 50, category: "php_basics",
+        q: "ما الفرق الرئيسي بين echo و print في PHP؟",
+        options: [
+          "echo تطبع أكثر من قيمة ولا تُرجع قيمة، أما print فتطبع قيمة واحدة وتُرجع 1",
+          "print أسرع وتطبع مصفوفات كاملة",
+          "echo تُرجع 1 دائماً بينما print لا تُرجع شيئاً",
+          "لا يوجد أي فرق بينهما"
+        ],
+        correct: 0,
+        exp: "echo تقبل عدة معاملات مفصولة بـ , ولا تُرجع قيمة؛ print تقبل قيمة واحدة وتُرجع 1."
+      },
+      {
+        id: 51, category: "php_basics",
+        q: "أين يجب وضع ملفات مشاريع PHP لتشغيلها محلياً عبر XAMPP؟",
+        options: ["C:\\xampp\\htdocs", "C:\\Windows\\System32", "Desktop فقط", "مجلد Downloads"],
+        correct: 0,
+        exp: "خادم Apache في XAMPP يخدم الملفات الموجودة داخل مجلد htdocs عبر http://localhost/."
+      },
+      {
+        id: 52, category: "php_basics",
+        q: "أي حلقة تكرار في PHP تضمن تنفيذ الكود مرة واحدة على الأقل حتى لو كان الشرط خطأ منذ البداية؟",
+        options: ["do...while", "while", "for", "foreach"],
+        correct: 0,
+        exp: "do...while تنفّذ الجسم أولاً ثم تفحص الشرط في النهاية."
+      },
+      {
+        id: 53, category: "php_basics",
+        q: "ماذا تفعل علامة & في تعريف الدالة التالية: function addOne(&$n) { $n++; }؟",
+        options: [
+          "تمرير المتغير بالمرجع (By Reference) فيتغير الأصل خارج الدالة",
+          "منع تعديل المتغير خارج الدالة",
+          "تحويل المتغير إلى نص",
+          "حذف المتغير من الذاكرة"
+        ],
+        correct: 0,
+        exp: "التمرير بالمرجع &$n يجعل الدالة تعدّل المتغير الأصلي نفسه وليس نسخة منه."
+      },
+      {
+        id: 54, category: "php_basics",
+        q: "ما ناتج تنفيذ الكود التالي في PHP؟",
+        code: `$a = 5;\necho $a++;\necho " - " . $a;`,
+        options: ["5 - 6", "6 - 6", "5 - 5", "6 - 5"],
+        correct: 0,
+        exp: "$a++ (Post-increment) يطبع القيمة القديمة 5 أولاً ثم يزيد المتغير ليصبح 6."
+      },
+
+      // === PHP OOP (5) ===
+      {
+        id: 55, category: "php_oop",
+        q: "في PHP، أي محدد وصول يسمح بالوصول للخاصية من داخل نفس الكلاس ومن الكلاس الابن فقط (وليس من الخارج)؟",
+        options: ["protected", "public", "private", "static"],
+        correct: 0,
+        exp: "protected مرئية داخل الكلاس والأبناء (extends)، بينما private داخل نفس الكلاس فقط."
+      },
+      {
+        id: 56, category: "php_oop",
+        q: "إذا عرّفنا دالة داخل كلاس في PHP بدون كتابة public أو protected أو private، ما هو محددها الافتراضي؟",
+        options: ["public", "private", "protected", "final"],
+        correct: 0,
+        exp: "محدد الوصول الافتراضي للدوال في PHP هو public."
+      },
+      {
+        id: 57, category: "php_oop",
+        q: "أي من العبارات التالية صحيحة حول الفرق بين abstract class و interface في PHP؟",
+        options: [
+          "الكلاس يرث من abstract class واحدة بـ extends، ويمكنه تطبيق عدة interfaces بـ implements",
+          "يمكن إنشاء كائن باستخدام new من interface مباشرة",
+          "يمكن أن تحتوي interface على خصائص عادية ودوال منفذة بكود",
+          "الدوال داخل interface يمكن أن تكون private"
+        ],
+        correct: 0,
+        exp: "PHP تدعم وراثة واحدة فقط (extends) لكنها تسمح بتطبيق أكثر من interface باستخدام implements، وكل دوالها public وفارغة."
+      },
+      {
+        id: 58, category: "php_oop",
+        q: "كيف نستدعي خاصية static اسمها $count من داخل نفس الكلاس في PHP؟",
+        options: ["self::$count", "$this->count", "Student->$count", "this.$count"],
+        correct: 0,
+        exp: "العناصر static تُستدعى بـ :: (وليس ->)، ومن داخل الكلاس نستخدم self::."
+      },
+      {
+        id: 59, category: "php_oop",
+        q: "ما وظيفة الكلمة المحجوزة final قبل اسم دالة داخل كلاس في PHP؟",
+        options: [
+          "منع الكلاسات الأبناء من إعادة تعريفها (Override)",
+          "إخفاء الدالة عن الكلاس نفسه",
+          "جعلها تعمل تلقائياً عند new",
+          "تحويلها إلى دالة static"
+        ],
+        correct: 0,
+        exp: "final أمام دالة تمنع عمل overriding لها في أي كلاس ابن."
+      },
+
+      // === PDO & Laravel (3) ===
+      {
+        id: 60, category: "php_pdo",
+        q: "ما الفائدة الأهم من استخدام Prepared Statements (علامات ? مع prepare و execute) في PDO؟",
+        options: [
+          "الحماية من هجمات حقن SQL (SQL Injection)",
+          "إلغاء الحاجة لقاعدة البيانات MySQL",
+          "تشغيل كود PHP داخل المتصفح مباشرة",
+          "تصميم واجهات HTML تلقائياً"
+        ],
+        correct: 0,
+        exp: "Prepared Statements تفصل أوامر SQL عن بيانات المستخدم مما يمنع SQL Injection."
+      },
+      {
+        id: 61, category: "php_pdo",
+        q: "في PDO، أي دالة تُرجع جميع الصفوف الناتجة عن استعلام SELECT كمصفوفة مرتبطة بأسماء الأعمدة؟",
+        options: [
+          "fetchAll(PDO::FETCH_ASSOC)",
+          "fetch()",
+          "execute()",
+          "prepare()"
+        ],
+        correct: 0,
+        exp: "fetch() تُرجع صفاً واحداً فقط، بينما fetchAll(PDO::FETCH_ASSOC) تُرجع كل الصفوف كمصفوفة Associative."
+      },
+      {
+        id: 62, category: "php_pdo",
+        q: "في Laravel MVC، ما الخاصية داخل الـ Model التي تحدد الأعمدة المسموح بإدخالها جماعياً (Mass Assignment)؟",
+        options: ["$fillable", "$routes", "$blade", "$tableOnly"],
+        correct: 0,
+        exp: "$fillable داخل Eloquent Model تحدد الحقول المسموح بملئها عبر create() أو update()."
+      }
+    ];
+
+    const EXAMS = [
+      {
+        id: "full_all",
+        title: "الامتحان الشامل الكامل",
+        desc: "كل أسئلة المنصة (62 سؤالاً) من المقدمة و UI/UX و HTML/CSS لحد JS و PHP و PDO.",
+        badge: "شامل",
+        color: "indigo",
+        minutes: 45,
+        filter: () => true
+      },
+      {
+        id: "full_mock",
+        title: "امتحان تجريبي سريع (30 سؤال)",
+        desc: "محاكاة متوازنة للامتحان الحقيقي بتغطية جميع الوحدات بنسب متقاربة.",
+        badge: "محاكاة",
+        color: "violet",
+        minutes: 25,
+        build: () => {
+          const cats = Object.keys(CATEGORIES);
+          let picked = [];
+          cats.forEach(c => {
+            const list = ALL_QUESTIONS.filter(q => q.category === c);
+            const shuffled = [...list].sort(() => Math.random() - 0.5);
+            picked.push(...shuffled.slice(0, c === "php_pdo" ? 2 : c === "html_css" ? 4 : 3));
+          });
+          // Top up to 30 if needed
+          const pickedIds = new Set(picked.map(q => q.id));
+          const rest = ALL_QUESTIONS.filter(q => !pickedIds.has(q.id)).sort(() => Math.random() - 0.5);
+          return [...picked, ...rest].slice(0, 30);
+        }
+      },
+      {
+        id: "frontend",
+        title: "امتحان الجزء الأول: Front-End",
+        desc: "مقدمة تطبيقات الويب + UI/UX + HTML5 & CSS3 (26 سؤالاً).",
+        badge: "جزء 1",
+        color: "sky",
+        minutes: 20,
+        filter: q => ["web_intro", "ui_ux", "html_css"].includes(q.category)
+      },
+      {
+        id: "javascript",
+        title: "امتحان JavaScript الكامل",
+        desc: "الأساسيات وتتبع الكود + filter/map/reduce + OOP & DOM (21 سؤالاً).",
+        badge: "JS",
+        color: "amber",
+        minutes: 20,
+        filter: q => ["js_basics", "js_arrays", "js_oop_dom"].includes(q.category)
+      },
+      {
+        id: "php",
+        title: "امتحان PHP & OOP & PDO",
+        desc: "أساسيات PHP + الكلاسات والوراثة و Abstract/Interface + PDO و Laravel (15 سؤالاً).",
+        badge: "PHP",
+        color: "emerald",
+        minutes: 15,
+        filter: q => ["php_basics", "php_oop", "php_pdo"].includes(q.category)
+      },
+      {
+        id: "oop_only",
+        title: "تركيز: OOP (JS + PHP)",
+        desc: "أسئلة الكلاسات، التغليف، الوراثة، Abstract/Interface، و static فقط.",
+        badge: "تركيز",
+        color: "rose",
+        minutes: 12,
+        filter: q => ["js_oop_dom", "php_oop"].includes(q.category)
+      }
+    ];
+
+    // App State
+    let appMode = "instant"; // "instant" | "exam"
+    let currentExam = null;
+    let activeQuestions = [];
+    let currentIndex = 0;
+    let userAnswers = {}; // questionId -> optionIndex
+    let flaggedIds = new Set();
+    let timerInterval = null;
+    let secondsLeft = 0;
+    let reviewFilter = "all";
+
+    const viewHome = document.getElementById("view-home");
+    const viewQuiz = document.getElementById("view-quiz");
+    const viewResults = document.getElementById("view-results");
+    const homeBtn = document.getElementById("home-btn");
+    const timerBadge = document.getElementById("timer-badge");
+    const timerDisplay = document.getElementById("timer-display");
+
+    function getBestScore() {
+      try {
+        return localStorage.getItem("exam_best_score_pct");
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveBestScore(pct) {
+      try {
+        const prev = Number(localStorage.getItem("exam_best_score_pct") || 0);
+        if (pct > prev) {
+          localStorage.setItem("exam_best_score_pct", String(pct));
+        }
+      } catch (e) {}
+    }
+
+    function updateBestScoreUI() {
+      const best = getBestScore();
+      document.getElementById("home-best-score").textContent = best ? `${best}%` : "—";
+    }
+
+    const viewOopStudy = document.getElementById("view-oop-study");
+    const viewEssayTrainer = document.getElementById("view-essay-trainer");
+    function showView(view) {
+      viewHome.classList.add("hidden");
+      viewQuiz.classList.add("hidden");
+      viewResults.classList.add("hidden");
+      viewOopStudy.classList.add("hidden");
+      viewEssayTrainer.classList.add("hidden");
+      view.classList.remove("hidden");
+      homeBtn.classList.toggle("hidden", view === viewHome);
+      if (view !== viewQuiz) {
+        stopTimer();
+        timerBadge.classList.add("hidden");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startTimer(minutes) {
+      stopTimer();
+      secondsLeft = minutes * 60;
+      timerBadge.classList.remove("hidden");
+      renderTimer();
+      timerInterval = setInterval(() => {
+        secondsLeft--;
+        if (secondsLeft <= 0) {
+          secondsLeft = 0;
+          renderTimer();
+          stopTimer();
+          submitQuiz();
+        } else {
+          renderTimer();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function renderTimer() {
+      const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+      const s = String(secondsLeft % 60).padStart(2, "0");
+      timerDisplay.textContent = `${m}:${s}`;
+    }
+
+    function renderExamCards() {
+      const grid = document.getElementById("exam-cards-grid");
+      const colorMap = {
+        indigo: "bg-indigo-100 text-indigo-700",
+        violet: "bg-violet-100 text-violet-700",
+        sky: "bg-sky-100 text-sky-700",
+        amber: "bg-amber-100 text-amber-800",
+        emerald: "bg-emerald-100 text-emerald-700",
+        rose: "bg-rose-100 text-rose-700"
+      };
+      grid.innerHTML = "";
+      EXAMS.forEach(exam => {
+        const count = exam.build ? 30 : ALL_QUESTIONS.filter(exam.filter).length;
+        const card = document.createElement("button");
+        card.className = "text-right bg-white rounded-2xl p-5 border border-slate-200 hover:border-indigo-500 hover:shadow-md transition flex flex-col justify-between gap-4";
+        card.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${colorMap[exam.color]}">${exam.badge}</span>
+              <span class="text-xs text-slate-500 font-semibold">${count} سؤال • ${exam.minutes} دقيقة</span>
+            </div>
+            <h4 class="text-base font-extrabold text-slate-900">${exam.title}</h4>
+            <p class="text-xs text-slate-500 leading-relaxed">${exam.desc}</p>
+          </div>
+          <div class="text-xs font-extrabold text-indigo-600 flex items-center gap-1">ابدأ الامتحان الآن ←</div>
+        `;
+        card.addEventListener("click", () => launchExam(exam));
+        grid.appendChild(card);
+      });
+    }
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function shuffleQuestionOptions(q) {
+      const correctText = q.options[q.correct];
+      const newOpts = shuffleArray(q.options);
+      return { ...q, options: newOpts, correct: newOpts.indexOf(correctText) };
+    }
+
+    function launchExam(exam, customQuestions = null) {
+      currentExam = exam;
+      let rawList;
+      if (customQuestions) {
+        rawList = customQuestions;
+      } else if (exam.build) {
+        rawList = exam.build();
+      } else {
+        rawList = ALL_QUESTIONS.filter(exam.filter);
+      }
+      activeQuestions = rawList.map(shuffleQuestionOptions);
+      currentIndex = 0;
+      userAnswers = {};
+      flaggedIds = new Set();
+      document.getElementById("quiz-exam-title").textContent = exam.title;
+      document.getElementById("quiz-total-num").textContent = String(activeQuestions.length);
+      showView(viewQuiz);
+      if (appMode === "exam") {
+        startTimer(Math.max(5, Math.round(activeQuestions.length * 0.8)));
+      }
+      renderQuestion();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderQuestion() {
+      const q = activeQuestions[currentIndex];
+      const total = activeQuestions.length;
+      document.getElementById("quiz-current-num").textContent = String(currentIndex + 1);
+      document.getElementById("quiz-cat-badge").textContent = CATEGORIES[q.category].name;
+      document.getElementById("quiz-progress-bar").style.width = `${((currentIndex + 1) / total) * 100}%`;
+
+      const flagBtn = document.getElementById("flag-btn");
+      if (flaggedIds.has(q.id)) {
+        flagBtn.textContent = "🚩 مُعلَّم للمراجعة";
+        flagBtn.className = "text-xs font-bold px-2.5 py-1 rounded-full border border-amber-400 bg-amber-100 text-amber-800 transition";
+      } else {
+        flagBtn.textContent = "🚩 علّم للمراجعة";
+        flagBtn.className = "text-xs font-bold px-2.5 py-1 rounded-full border border-slate-200 text-slate-600 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-700 transition";
+      }
+
+      document.getElementById("question-text").textContent = q.q;
+
+      const codeWrap = document.getElementById("question-code-wrap");
+      const codeEl = document.getElementById("question-code");
+      if (q.code) {
+        codeWrap.classList.remove("hidden");
+        codeEl.textContent = q.code;
+      } else {
+        codeWrap.classList.add("hidden");
+        codeEl.textContent = "";
+      }
+
+      const optsContainer = document.getElementById("options-container");
+      optsContainer.innerHTML = "";
+      const chosen = userAnswers[q.id];
+      const letters = ["أ", "ب", "ج", "د"];
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-card w-full text-right p-4 rounded-xl border-2 flex items-center gap-3 font-semibold text-sm sm:text-base";
+        let stateClass = "border-slate-200 bg-white text-slate-800";
+
+        if (chosen !== undefined) {
+          if (appMode === "instant") {
+            btn.disabled = true;
+            if (idx === q.correct) {
+              stateClass = "border-emerald-500 bg-emerald-50 text-emerald-900";
+            } else if (idx === chosen && chosen !== q.correct) {
+              stateClass = "border-rose-500 bg-rose-50 text-rose-900";
+            } else {
+              stateClass = "border-slate-100 bg-slate-50 text-slate-400";
+            }
+          } else {
+            if (idx === chosen) {
+              stateClass = "border-indigo-600 bg-indigo-50 text-indigo-900";
+            }
+          }
+        }
+        btn.className += " " + stateClass;
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[idx]}</span>
+          <span class="flex-1">${escapeHtml(opt)}</span>
+        `;
+        btn.addEventListener("click", () => {
+          userAnswers[q.id] = idx;
+          renderQuestion();
+        });
+        optsContainer.appendChild(btn);
+      });
+
+      const fb = document.getElementById("feedback-box");
+      if (appMode === "instant" && chosen !== undefined) {
+        fb.classList.remove("hidden");
+        if (chosen === q.correct) {
+          fb.className = "rounded-xl p-4 text-sm border border-emerald-200 bg-emerald-50 text-emerald-900";
+          fb.innerHTML = `<div class="font-extrabold mb-1">✓ إجابة صحيحة!</div><div>${escapeHtml(q.exp)}</div>`;
+        } else {
+          fb.className = "rounded-xl p-4 text-sm border border-rose-200 bg-rose-50 text-rose-900";
+          fb.innerHTML = `<div class="font-extrabold mb-1">✗ إجابة غير صحيحة — الصح هو: ${escapeHtml(q.options[q.correct])}</div><div>${escapeHtml(q.exp)}</div>`;
+        }
+      } else {
+        fb.classList.add("hidden");
+      }
+
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+      document.getElementById("next-btn").classList.toggle("hidden", currentIndex === total - 1);
+
+      renderPalette();
+    }
+
+    function renderPalette() {
+      const palette = document.getElementById("question-palette");
+      palette.innerHTML = "";
+      activeQuestions.forEach((q, idx) => {
+        const b = document.createElement("button");
+        b.textContent = String(idx + 1);
+        let cls = "w-9 h-9 rounded-lg text-xs font-extrabold border transition ";
+        if (idx === currentIndex) {
+          cls += "bg-indigo-600 text-white border-indigo-600 shadow-sm";
+        } else if (flaggedIds.has(q.id)) {
+          cls += "bg-amber-100 text-amber-800 border-amber-400";
+        } else if (userAnswers[q.id] !== undefined) {
+          if (appMode === "instant") {
+            cls += userAnswers[q.id] === q.correct
+              ? "bg-emerald-100 text-emerald-800 border-emerald-400"
+              : "bg-rose-100 text-rose-800 border-rose-400";
+          } else {
+            cls += "bg-emerald-100 text-emerald-800 border-emerald-400";
+          }
+        } else {
+          cls += "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100";
+        }
+        b.className = cls;
+        b.addEventListener("click", () => {
+          currentIndex = idx;
+          renderQuestion();
+        });
+        palette.appendChild(b);
+      });
+    }
+
+    function askConfirmFinish() {
+      const unanswered = activeQuestions.filter(q => userAnswers[q.id] === undefined).length;
+      const modal = document.getElementById("confirm-modal");
+      const text = document.getElementById("confirm-modal-text");
+      if (unanswered > 0) {
+        text.textContent = `لسه عندك ${unanswered} سؤال مجاوبتش عليهم. متأكد إنك عايز تنهي وتصحح دلوقتي؟`;
+      } else {
+        text.textContent = "جاوبت على كل الأسئلة! جاهز تشوف نتيجتك وخطة المذاكرة؟";
+      }
+      modal.classList.remove("hidden");
+    }
+
+    function submitQuiz() {
+      stopTimer();
+      const total = activeQuestions.length;
+      let correctCount = 0;
+      const catStats = {};
+
+      activeQuestions.forEach(q => {
+        if (!catStats[q.category]) {
+          catStats[q.category] = { correct: 0, total: 0 };
+        }
+        catStats[q.category].total++;
+        if (userAnswers[q.id] === q.correct) {
+          correctCount++;
+          catStats[q.category].correct++;
+        }
+      });
+
+      const wrongCount = total - correctCount;
+      const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+      saveBestScore(pct);
+      updateBestScoreUI();
+
+      document.getElementById("stat-percent").textContent = `${pct}%`;
+      document.getElementById("stat-correct").textContent = String(correctCount);
+      document.getElementById("stat-wrong").textContent = String(wrongCount);
+      document.getElementById("stat-total").textContent = String(total);
+
+      const emoji = document.getElementById("result-emoji");
+      const headline = document.getElementById("result-headline");
+      const subtitle = document.getElementById("result-subtitle");
+
+      if (pct >= 85) {
+        emoji.textContent = "🏆";
+        headline.textContent = "ممتاز جداً! مستواك مطمئن";
+        subtitle.textContent = "راجع بس الأسئلة القليلة اللي وقعت فيها وهتدخل الامتحان مرتاح جداً.";
+      } else if (pct >= 65) {
+        emoji.textContent = "💪";
+        headline.textContent = "شغل حلو أوي! فاضلك تكّة بسيطة";
+        subtitle.textContent = "بص على الوحدات اللي تحتها نسبة أقل وركّز عليها انهارده.";
+      } else {
+        emoji.textContent = "📚";
+        headline.textContent = "فرصة ممتازة تعرف تبدأ منين!";
+        subtitle.textContent = "متقلقش — ركّز على الأجزاء الحمراء اللي تحت الأول وبعدين عيد الامتحان.";
+      }
+
+      const retryBtn = document.getElementById("retry-wrong-btn");
+      retryBtn.classList.toggle("hidden", wrongCount === 0);
+
+      // Build Study Recommendations sorted weakest -> strongest
+      const recList = document.getElementById("recommendations-list");
+      recList.innerHTML = "";
+      const sortedCats = Object.entries(catStats)
+        .map(([key, st]) => ({
+          key,
+          ...st,
+          pct: Math.round((st.correct / st.total) * 100)
+        }))
+        .sort((a, b) => a.pct - b.pct);
+
+      sortedCats.forEach(item => {
+        const info = CATEGORIES[item.key];
+        let badge = "محتاج تركيز عالي 🔴";
+        let barColor = "bg-rose-500";
+        let bg = "bg-rose-50 border-rose-200";
+        if (item.pct >= 80) {
+          badge = "ممتاز — مراجعة سريعة 🟢";
+          barColor = "bg-emerald-500";
+          bg = "bg-emerald-50 border-emerald-200";
+        } else if (item.pct >= 55) {
+          badge = "متوسط — ثبّت التركات 🟡";
+          barColor = "bg-amber-500";
+          bg = "bg-amber-50 border-amber-200";
+        }
+
+        const card = document.createElement("div");
+        card.className = `p-4 rounded-xl border ${bg} space-y-2`;
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-extrabold text-slate-900 text-sm">${info.name} <span class="text-slate-500 font-semibold">(${item.correct}/${item.total})</span></div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-700">${badge}</span>
+              <span class="text-sm font-extrabold text-slate-900">${item.pct}%</span>
+            </div>
+          </div>
+          <div class="w-full h-2 bg-white/80 rounded-full overflow-hidden">
+            <div class="h-full ${barColor} rounded-full" style="width: ${item.pct}%"></div>
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed"><strong>تذاكر إيه هنا:</strong> ${info.tip}</p>
+        `;
+        recList.appendChild(card);
+      });
+
+      reviewFilter = "all";
+      updateFilterButtons();
+      renderReviewList();
+      showView(viewResults);
+    }
+
+    function updateFilterButtons() {
+      const allBtn = document.getElementById("filter-all-btn");
+      const wrongBtn = document.getElementById("filter-wrong-btn");
+      if (reviewFilter === "all") {
+        allBtn.className = "px-3 py-1.5 rounded-md bg-white text-indigo-700 shadow-sm";
+        wrongBtn.className = "px-3 py-1.5 rounded-md text-slate-600";
+      } else {
+        wrongBtn.className = "px-3 py-1.5 rounded-md bg-white text-rose-700 shadow-sm";
+        allBtn.className = "px-3 py-1.5 rounded-md text-slate-600";
+      }
+    }
+
+    function renderReviewList() {
+      const list = document.getElementById("review-list");
+      list.innerHTML = "";
+      const items = activeQuestions
+        .map((q, idx) => ({ q, idx, chosen: userAnswers[q.id] }))
+        .filter(it => reviewFilter === "all" || it.chosen !== it.q.correct);
+
+      if (items.length === 0) {
+        list.innerHTML = `<div class="text-center text-emerald-700 font-bold py-6">لا توجد أخطاء! إجاباتك كلها صحيحة 🎉</div>`;
+        return;
+      }
+
+      items.forEach(({ q, idx, chosen }) => {
+        const isCorrect = chosen === q.correct;
+        const card = document.createElement("div");
+        card.className = `p-4 rounded-xl border space-y-2 ${isCorrect ? "border-emerald-200 bg-emerald-50/40" : "border-rose-200 bg-rose-50/40"}`;
+        const userText = chosen !== undefined ? escapeHtml(q.options[chosen]) : "لم تُجب على هذا السؤال";
+        const codeHtml = q.code ? `<pre class="code-box text-xs">${escapeHtml(q.code)}</pre>` : "";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 text-xs font-bold">
+            <span class="text-slate-500">سؤال ${idx + 1} • ${CATEGORIES[q.category].name}</span>
+            <span class="${isCorrect ? "text-emerald-700" : "text-rose-700"}">${isCorrect ? "✓ صحيح" : "✗ خطأ"}</span>
+          </div>
+          <div class="font-bold text-slate-900 text-sm">${escapeHtml(q.q)}</div>
+          ${codeHtml}
+          <div class="text-xs space-y-1 pt-1">
+            <div><span class="font-bold">إجابتك:</span> <span class="${isCorrect ? "text-emerald-700" : "text-rose-700"} font-semibold">${userText}</span></div>
+            ${!isCorrect ? `<div><span class="font-bold">الإجابة الصحيحة:</span> <span class="text-emerald-700 font-semibold">${escapeHtml(q.options[q.correct])}</span></div>` : ""}
+            <div class="text-slate-600 pt-1"><strong>التفسير:</strong> ${escapeHtml(q.exp)}</div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    // Event Listeners
+    document.getElementById("mode-instant-btn").addEventListener("click", () => {
+      appMode = "instant";
+      document.getElementById("mode-instant-btn").className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm transition";
+      document.getElementById("mode-exam-btn").className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+    });
+
+    document.getElementById("mode-exam-btn").addEventListener("click", () => {
+      appMode = "exam";
+      document.getElementById("mode-exam-btn").className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm transition";
+      document.getElementById("mode-instant-btn").className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+    });
+
+    homeBtn.addEventListener("click", () => showView(viewHome));
+    document.getElementById("back-home-results-btn").addEventListener("click", () => showView(viewHome));
+
+    document.getElementById("flag-btn").addEventListener("click", () => {
+      const q = activeQuestions[currentIndex];
+      if (flaggedIds.has(q.id)) flaggedIds.delete(q.id);
+      else flaggedIds.add(q.id);
+      renderQuestion();
+    });
+
+    document.getElementById("prev-btn").addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    document.getElementById("next-btn").addEventListener("click", () => {
+      if (currentIndex < activeQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      }
+    });
+
+    document.getElementById("finish-btn").addEventListener("click", askConfirmFinish);
+    document.getElementById("modal-cancel-btn").addEventListener("click", () => {
+      document.getElementById("confirm-modal").classList.add("hidden");
+    });
+    document.getElementById("modal-confirm-btn").addEventListener("click", () => {
+      document.getElementById("confirm-modal").classList.add("hidden");
+      submitQuiz();
+    });
+
+    document.getElementById("retake-exam-btn").addEventListener("click", () => {
+      launchExam(currentExam);
+    });
+
+    document.getElementById("retry-wrong-btn").addEventListener("click", () => {
+      const wrongQs = activeQuestions.filter(q => userAnswers[q.id] !== q.correct);
+      launchExam({ ...currentExam, title: "إعادة الأسئلة الخاطئة" }, wrongQs);
+    });
+
+    document.getElementById("filter-all-btn").addEventListener("click", () => {
+      reviewFilter = "all";
+      updateFilterButtons();
+      renderReviewList();
+    });
+
+    document.getElementById("filter-wrong-btn").addEventListener("click", () => {
+      reviewFilter = "wrong";
+      updateFilterButtons();
+      renderReviewList();
+    });
+
+    // OOP Study Navigation & Tabs
+    function setOopTab(active) {
+      const tabs = {
+        js: { btn: document.getElementById("tab-js-oop"), panel: document.getElementById("panel-js-oop") },
+        php: { btn: document.getElementById("tab-php-oop"), panel: document.getElementById("panel-php-oop") },
+        cmp: { btn: document.getElementById("tab-compare-oop"), panel: document.getElementById("panel-compare-oop") }
+      };
+      Object.entries(tabs).forEach(([k, { btn, panel }]) => {
+        if (k === active) {
+          btn.className = "flex-1 min-w-[120px] px-3 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-white text-indigo-700 shadow-sm transition";
+          panel.classList.remove("hidden");
+        } else {
+          btn.className = "flex-1 min-w-[120px] px-3 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition";
+          panel.classList.add("hidden");
+        }
+      });
+    }
+
+    document.getElementById("oop-study-header-btn").addEventListener("click", () => {
+      setOopTab("js");
+      showView(viewOopStudy);
+    });
+    document.getElementById("open-oop-study-btn").addEventListener("click", () => {
+      setOopTab("js");
+      showView(viewOopStudy);
+    });
+    document.getElementById("tab-js-oop").addEventListener("click", () => setOopTab("js"));
+    document.getElementById("tab-php-oop").addEventListener("click", () => setOopTab("php"));
+    document.getElementById("tab-compare-oop").addEventListener("click", () => setOopTab("cmp"));
+
+    const startOopExamHandler = () => {
+      const oopExam = EXAMS.find(e => e.id === "oop_only");
+      if (oopExam) launchExam(oopExam);
+    };
+    document.getElementById("start-oop-exam-btn").addEventListener("click", startOopExamHandler);
+    document.getElementById("bottom-start-oop-exam-btn").addEventListener("click", startOopExamHandler);
+
+    // === ESSAY TRAINER (JS OOP MULTIPLE-CHOICE BLANKS) ===
+    const ESSAY_EXERCISES = [
+      {
+        id: "student_encap",
+        shortTitle: "1. Student + #average",
+        title: "التمرين 1: كلاس Student بالتغليف (Encapsulation)",
+        badge: "محاضرة 3 — أساسي جداً",
+        desc: "اختر الكلمة الصحيحة لكل فراغ في كلاس الطالب المحمي بخاصية خاصة #average و get/set.",
+        template: `[[1]] Student {
+  [[2]] = 0;
+
+  [[3]](name) {
+    [[4]].name = name;
+  }
+
+  [[5]] average() {
+    return this.#average;
+  }
+
+  [[6]] average(value) {
+    if (value < 0 || value > 100) {
+      [[7]]("الدرجة يجب أن تكون بين 0 و 100");
+    }
+    this.#average = value;
+  }
+}
+
+const s1 = [[8]] Student("أحمد");
+s1.average = 85;
+console.log(s1.average);`,
+        blanks: [
+          { n: 1, options: ["class", "function", "object", "const"], answer: "class", exp: "كلمة class تُستخدم لتعريف قالب الكائن في JavaScript." },
+          { n: 2, options: ["#average", "private average", "$average", "var average"], answer: "#average", exp: "علامة الشباك # تجعل الخاصية خاصة (Private) في JavaScript." },
+          { n: 3, options: ["constructor", "__construct", "init", "Student"], answer: "constructor", exp: "الدالة البانية اسمها الثابت constructor وتُكتب واحدة فقط داخل الكلاس." },
+          { n: 4, options: ["this", "$this", "self", "super"], answer: "this", exp: "this تشير إلى الكائن الحالي في JavaScript." },
+          { n: 5, options: ["get", "read", "return", "fetch"], answer: "get", exp: "get تُستخدم لتعريف دالة قراءة للخاصية الخاصة." },
+          { n: 6, options: ["set", "write", "update", "put"], answer: "set", exp: "set تُستخدم لتعريف دالة تعديل تفحص القيمة قبل حفظها." },
+          { n: 7, options: ["throw new RangeError", "console.log", "return new String", "alert"], answer: "throw new RangeError", exp: "RangeError يُرمى عند وجود رقم خارج النطاق المسموح (0..100)." },
+          { n: 8, options: ["new", "create", "make", "static"], answer: "new", exp: "كلمة new تنشئ كائناً (Instance) جديداً من الكلاس." }
+        ]
+      },
+      {
+        id: "inheritance_try",
+        shortTitle: "2. الوراثة + try/catch",
+        title: "التمرين 2: الوراثة (extends / super) و try...catch",
+        badge: "محاضرة 4 — مهم جداً",
+        desc: "أكمل كلاس الابن الذي يرث من Person مع معالجة الأخطاء بـ try...catch.",
+        template: `class Person {
+  constructor(name) {
+    this.name = name;
+  }
+}
+
+class Student [[1]] Person {
+  constructor(name, grade) {
+    [[2]](name);
+    this.grade = grade;
+  }
+}
+
+[[3]] {
+  const s1 = [[4]] Student("سارة", 120);
+  if (s1.grade > 100) {
+    [[5]]("الدرجة غير صالحة");
+  }
+  console.log(s1.name);
+} [[6]] (err) {
+  console.log(err.message);
+}`,
+        blanks: [
+          { n: 1, options: ["extends", "implements", "inherits", "uses"], answer: "extends", exp: "extends تُستخدم للوراثة من كلاس أب في JavaScript." },
+          { n: 2, options: ["super", "parent", "this", "base"], answer: "super", exp: "super() تستدعي constructor الأب ويجب أن تأتي قبل استخدام this." },
+          { n: 3, options: ["try", "check", "test", "guard"], answer: "try", exp: "try تحيط بالكود الذي قد يسبّب خطأ." },
+          { n: 4, options: ["new", "class", "let", "call"], answer: "new", exp: "نستخدم new لإنشاء كائن جديد من Student." },
+          { n: 5, options: ["throw new Error", "catch Error", "return Error", "echo"], answer: "throw new Error", exp: "throw new Error() تطلق استثناءً يلتقطه بلوك catch." },
+          { n: 6, options: ["catch", "except", "finally", "else"], answer: "catch", exp: "catch تلتقط الخطأ المرمي من try لمنع توقف البرنامج." }
+        ]
+      },
+      {
+        id: "bank_encap",
+        shortTitle: "3. BankAccount",
+        title: "التمرين 3: كلاس BankAccount برصيد خاص #balance",
+        badge: "محاضرة 3 — تطبيق عملي",
+        desc: "اختر الإجابة الصح لحماية رصيد الحساب البنكي ومنع السحب أو الإيداع الخاطئ.",
+        template: `[[1]] BankAccount {
+  [[2]] = 0;
+
+  [[3]](owner) {
+    [[4]].owner = owner;
+  }
+
+  [[5]] balance() {
+    return this.#balance;
+  }
+
+  deposit(amount) {
+    if (amount <= 0) {
+      [[6]]("المبلغ يجب أن يكون موجباً");
+    }
+    this.#balance += amount;
+  }
+}
+
+const acc = [[7]] BankAccount("علي");
+acc.deposit(500);
+console.log(acc.balance);`,
+        blanks: [
+          { n: 1, options: ["class", "struct", "interface", "trait"], answer: "class", exp: "class هي كلمة تعريف الكلاس." },
+          { n: 2, options: ["#balance", "protected balance", "$balance", "static balance"], answer: "#balance", exp: "نستخدم # في JavaScript لجعل الخاصية Private." },
+          { n: 3, options: ["constructor", "build", "__construct", "create"], answer: "constructor", exp: "constructor تُنفَّذ تلقائياً عند كتابة new." },
+          { n: 4, options: ["this", "self", "super", "acc"], answer: "this", exp: "this تشير إلى الكائن الحالي داخل الكلاس." },
+          { n: 5, options: ["get", "set", "view", "show"], answer: "get", exp: "get تسمح بقراءة #balance بأمان بدون إمكانية تعديله مباشرة." },
+          { n: 6, options: ["throw new RangeError", "console.warn", "return null", "continue"], answer: "throw new RangeError", exp: "المبلغ غير الموجب خارج النطاق المسموح فنرمي RangeError." },
+          { n: 7, options: ["new", "this", "extends", "const"], answer: "new", exp: "new تنشئ حساباً جديداً من الكلاس." }
+        ]
+      },
+      {
+        id: "oop_dom",
+        shortTitle: "4. OOP + DOM",
+        title: "التمرين 4: ربط كلاس Student بعناصر DOM",
+        badge: "محاضرة 4 — ربط الواجهة",
+        desc: "اختر الإجابة الصح لقراءة الدرجة من حقل input وتخزينها في الكلاس وعرض النتيجة على الصفحة.",
+        template: `function saveGrade() {
+  const input = document.[[1]]("gradeInput");
+  const msg = document.getElementById("msg");
+
+  [[2]] {
+    const val = [[3]](input.[[4]]);
+    const s1 = new Student("منى");
+    s1.average = val;
+    msg.[[5]] = "تم الحفظ: " + s1.average;
+  } [[6]] (err) {
+    msg.innerText = err.message;
+  }
+}`,
+        blanks: [
+          { n: 1, options: ["getElementById", "queryAll", "selectName", "findClass"], answer: "getElementById", exp: "getElementById تختار العنصر باستخدام قيمة الـ id الخاصة به." },
+          { n: 2, options: ["try", "if", "for", "switch"], answer: "try", exp: "نضع الكود المعرّض للخطأ (مثل RangeError من setter) داخل try." },
+          { n: 3, options: ["Number", "String", "Boolean", "Array"], answer: "Number", exp: "قيمة input.value نص دائماً فنحوّلها لرقم بـ Number()." },
+          { n: 4, options: ["value", "innerText", "textContent", "name"], answer: "value", exp: "نقرأ ما كتبه المستخدم داخل <input> باستخدام .value." },
+          { n: 5, options: ["innerText", "value", "href", "src"], answer: "innerText", exp: "نغيّر النص المعروض داخل عناصر مثل <p> أو <div> باستخدام .innerText." },
+          { n: 6, options: ["catch", "else", "return", "break"], answer: "catch", exp: "catch تلتقط الخطأ وتعرض رسالته للمستخدم داخل msg." }
+        ]
+      },
+      {
+        id: "oop_arrays",
+        shortTitle: "5. OOP + المصفوفات",
+        title: "التمرين 5: كلاس Product مع filter و map و reduce",
+        badge: "دمج محاضرة 2 و 3",
+        desc: "أكمل كلاس المنتج واستخدم دوال المصفوفات لتصفية المنتجات وحساب إجمالي الأسعار.",
+        template: `[[1]] Product {
+  [[2]](title, price) {
+    this.title = title;
+    this.price = price;
+  }
+}
+
+const cart = [
+  new Product("كتاب", 100),
+  new Product("قلم", 20)
+];
+
+const expensive = cart.[[3]](p => p.price >= 50);
+const titles = expensive.[[4]](p => p.title);
+const total = cart.[[5]]((sum, p) => sum + p.price, [[6]]);`,
+        blanks: [
+          { n: 1, options: ["class", "function", "let", "new"], answer: "class", exp: "class لتعريف قالب المنتج." },
+          { n: 2, options: ["constructor", "method", "super", "init"], answer: "constructor", exp: "constructor لاستقبال title و price عند إنشاء المنتج." },
+          { n: 3, options: ["filter", "map", "reduce", "push"], answer: "filter", exp: "filter تختار العناصر التي تحقق الشرط (price >= 50)." },
+          { n: 4, options: ["map", "filter", "reduce", "pop"], answer: "map", exp: "map تحوّل كل منتج إلى اسمه فقط." },
+          { n: 5, options: ["reduce", "filter", "map", "slice"], answer: "reduce", exp: "reduce تجمع الأسعار كلها في رقم واحد (الإجمالي)." },
+          { n: 6, options: ["0", "null", "[]", ""], answer: "0", exp: "يجب بدء المجموع بقيمة ابتدائية رقمية هي 0 داخل reduce." }
+        ]
+      }
+    ];
+
+    ESSAY_EXERCISES.forEach(ex => {
+      ex.blanks.forEach(bl => {
+        bl.options = shuffleArray(bl.options);
+      });
+    });
+
+    let activeEssayIdx = 0;
+    let essayChoices = {}; // blankNumber -> chosen string
+    let essayChecked = false;
+    let essayRevealed = false;
+
+    function getActiveEssay() {
+      return ESSAY_EXERCISES[activeEssayIdx];
+    }
+
+    function renderEssayTabs() {
+      const tabsEl = document.getElementById("essay-tabs");
+      tabsEl.innerHTML = "";
+      ESSAY_EXERCISES.forEach((ex, i) => {
+        const b = document.createElement("button");
+        const isActive = i === activeEssayIdx;
+        b.className = isActive
+          ? "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-rose-600 text-white shadow-sm transition"
+          : "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+        b.textContent = ex.shortTitle;
+        b.addEventListener("click", () => {
+          activeEssayIdx = i;
+          essayChoices = {};
+          essayChecked = false;
+          essayRevealed = false;
+          renderEssayView();
+        });
+        tabsEl.appendChild(b);
+      });
+    }
+
+    function renderEssayCodePreview() {
+      const ex = getActiveEssay();
+      let html = escapeHtml(ex.template);
+      ex.blanks.forEach(bl => {
+        const token = `[[${bl.n}]]`;
+        const chosen = essayRevealed ? bl.answer : essayChoices[bl.n];
+        let cls = "blank-pill";
+        let label = `(${bl.n}) ______`;
+        if (chosen) {
+          label = `(${bl.n}) ${escapeHtml(chosen)}`;
+          if (essayRevealed) {
+            cls += " ok";
+          } else if (essayChecked) {
+            cls += chosen === bl.answer ? " ok" : " bad";
+          } else {
+            cls += " filled";
+          }
+        } else if (essayChecked) {
+          cls += " bad";
+        }
+        html = html.replace(token, `<span class="${cls}" data-jump-blank="${bl.n}">${label}</span>`);
+      });
+      const pre = document.getElementById("essay-code-preview");
+      pre.innerHTML = html;
+      pre.querySelectorAll("[data-jump-blank]").forEach(el => {
+        el.addEventListener("click", () => {
+          const card = document.getElementById(`essay-blank-card-${el.getAttribute("data-jump-blank")}`);
+          if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      });
+    }
+
+    function buildFilledEssayCode(ex) {
+      let code = ex.template;
+      ex.blanks.forEach(bl => {
+        code = code.replace(`[[${bl.n}]]`, bl.answer);
+      });
+      return code;
+    }
+
+    function renderEssayMcqs() {
+      const ex = getActiveEssay();
+      const list = document.getElementById("essay-mcq-list");
+      list.innerHTML = "";
+      ex.blanks.forEach(bl => {
+        const chosen = essayChoices[bl.n];
+        const card = document.createElement("div");
+        card.id = `essay-blank-card-${bl.n}`;
+        let borderCls = "border-slate-200 bg-white";
+        if (essayChecked || essayRevealed) {
+          if (essayRevealed || chosen === bl.answer) {
+            borderCls = "border-emerald-300 bg-emerald-50/40";
+          } else {
+            borderCls = "border-rose-300 bg-rose-50/40";
+          }
+        }
+        card.className = `p-4 rounded-2xl border-2 ${borderCls} space-y-2.5 shadow-sm`;
+
+        let statusHtml = "";
+        if (essayRevealed) {
+          statusHtml = `<span class="text-xs font-extrabold text-emerald-700">الحل: ${escapeHtml(bl.answer)}</span>`;
+        } else if (essayChecked) {
+          statusHtml = chosen === bl.answer
+            ? `<span class="text-xs font-extrabold text-emerald-700">✓ صح</span>`
+            : `<span class="text-xs font-extrabold text-rose-700">✗ الصح: ${escapeHtml(bl.answer)}</span>`;
+        }
+
+        const header = document.createElement("div");
+        header.className = "flex items-center justify-between gap-2";
+        header.innerHTML = `<span class="text-sm font-extrabold text-indigo-700">الفراغ (${bl.n})</span>${statusHtml}`;
+        card.appendChild(header);
+
+        const optsGrid = document.createElement("div");
+        optsGrid.className = "grid grid-cols-2 gap-2";
+        bl.options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.style.direction = "ltr";
+          btn.className = "px-2.5 py-2 rounded-xl border text-xs sm:text-sm font-bold font-mono transition truncate ";
+          if (essayRevealed) {
+            btn.className += opt === bl.answer
+              ? "border-emerald-500 bg-emerald-100 text-emerald-900"
+              : "border-slate-200 bg-slate-50 text-slate-400";
+          } else if (essayChecked) {
+            if (opt === bl.answer) {
+              btn.className += "border-emerald-500 bg-emerald-100 text-emerald-900";
+            } else if (opt === chosen) {
+              btn.className += "border-rose-500 bg-rose-100 text-rose-900";
+            } else {
+              btn.className += "border-slate-200 bg-slate-50 text-slate-400";
+            }
+          } else {
+            btn.className += opt === chosen
+              ? "border-indigo-600 bg-indigo-600 text-white shadow-sm"
+              : "border-slate-200 bg-slate-50 text-slate-800 hover:border-indigo-400 hover:bg-indigo-50";
+          }
+          btn.textContent = opt;
+          btn.addEventListener("click", () => {
+            if (essayRevealed) return;
+            essayChoices[bl.n] = opt;
+            essayChecked = false;
+            document.getElementById("essay-score-pill").classList.add("hidden");
+            renderEssayCodePreview();
+            renderEssayMcqs();
+          });
+          optsGrid.appendChild(btn);
+        });
+        card.appendChild(optsGrid);
+
+        if (essayChecked || essayRevealed) {
+          const exp = document.createElement("p");
+          exp.className = "text-xs text-slate-600 pt-1 leading-relaxed";
+          exp.textContent = bl.exp;
+          card.appendChild(exp);
+        }
+
+        list.appendChild(card);
+      });
+    }
+
+    function renderEssayView() {
+      const ex = getActiveEssay();
+      renderEssayTabs();
+      document.getElementById("essay-ex-title").textContent = ex.title;
+      document.getElementById("essay-ex-badge").textContent = ex.badge;
+      document.getElementById("essay-ex-desc").textContent = ex.desc;
+      renderEssayCodePreview();
+      renderEssayMcqs();
+
+      const scorePill = document.getElementById("essay-score-pill");
+      const finalCard = document.getElementById("essay-final-card");
+      if (essayChecked) {
+        const right = ex.blanks.filter(bl => essayChoices[bl.n] === bl.answer).length;
+        const total = ex.blanks.length;
+        scorePill.textContent = `نتيجتك: ${right} / ${total}`;
+        scorePill.classList.remove("hidden");
+        scorePill.className = right === total
+          ? "bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2 rounded-xl text-sm font-extrabold"
+          : "bg-amber-50 border border-amber-200 text-amber-800 px-4 py-2 rounded-xl text-sm font-extrabold";
+      } else {
+        scorePill.classList.add("hidden");
+      }
+
+      if (essayChecked || essayRevealed) {
+        document.getElementById("essay-final-code").textContent = buildFilledEssayCode(ex);
+        finalCard.classList.remove("hidden");
+      } else {
+        finalCard.classList.add("hidden");
+      }
+      document.getElementById("essay-copy-toast").classList.add("hidden");
+    }
+
+    document.getElementById("essay-header-btn").addEventListener("click", () => {
+      renderEssayView();
+      showView(viewEssayTrainer);
+    });
+    document.getElementById("open-essay-btn").addEventListener("click", () => {
+      renderEssayView();
+      showView(viewEssayTrainer);
+    });
+    document.getElementById("essay-check-btn").addEventListener("click", () => {
+      essayChecked = true;
+      essayRevealed = false;
+      renderEssayView();
+    });
+    document.getElementById("essay-reveal-btn").addEventListener("click", () => {
+      essayRevealed = true;
+      essayChecked = false;
+      renderEssayView();
+    });
+    document.getElementById("essay-reset-btn").addEventListener("click", () => {
+      essayChoices = {};
+      essayChecked = false;
+      essayRevealed = false;
+      renderEssayView();
+    });
+    document.getElementById("essay-copy-btn").addEventListener("click", () => {
+      const text = document.getElementById("essay-final-code").textContent;
+      const done = () => {
+        const toast = document.getElementById("essay-copy-toast");
+        toast.classList.remove("hidden");
+        setTimeout(() => toast.classList.add("hidden"), 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          done();
+        });
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        done();
+      }
+    });
+
+    // Init
+    updateBestScoreUI();
+    renderExamCards();
+  </script>
+</body>
+</html>
